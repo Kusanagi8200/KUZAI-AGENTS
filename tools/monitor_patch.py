@@ -3,6 +3,8 @@ from pathlib import Path
 import sys
 
 def patch(source, js):
+    if b'collectAgentMetrics()' in source or b'id="agents"' in source or b'function renderAgents(' in source:
+        raise ValueError("Monitor already patched")
     replacements = (
         (b"require __DIR__ . '/app/system_metrics.php';", b"require __DIR__ . '/app/system_metrics.php';\nrequire __DIR__ . '/app/agent_metrics.php';"),
         (b"'gpu' => collectGpuMetrics()", b"'gpu' => collectGpuMetrics(), 'agents' => collectAgentMetrics()"),
