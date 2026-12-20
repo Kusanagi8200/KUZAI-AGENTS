@@ -10,7 +10,7 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ## **`Project status - 2026-12-20`**
 
-**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06A synthetic agent engine accepted; STEP 06B streaming and persistent telemetry under acceptance.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 isolated runtime under acceptance.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -116,6 +116,13 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - System samples are correlated by collection ID, not attributed to an individual agent. The database is a controlled synthetic test runtime, not the future unprivileged production database. No raw prompts, responses or arguments are retained by the prototype.
 - Existing incompatible database schemas require reviewed migration; no automatic destructive migration or retention deletion is performed.
 
+## **`STEP 07 isolated runtime`**
+
+- [STEP 06B live audit](reports/assistant-results/history/KUZAI-AGENTS-06B-RUNTIME-TELEMETRY-001.json): 5/5 streaming requests, TTFT 102 to 558 ms, 5 global GPU samples, 1571 MiB minimum free VRAM, zero sampler errors.
+- Proposed service: `kuzai-agents.service`, dedicated non-login account, root-owned code in `/opt/kuzai-agents`, private state in `/var/lib/kuzai-agents`, root-only administrative UNIX socket in `/run/kuzai-agents`.
+- Systemd hardening, no GPU device access, loopback-only IP policy and capped CPU/RAM/task counts. Live validation includes a fixed local network canary and an unprivileged peer rejection test. The service idles until a root-only synthetic self-test is requested. No general shell, Git, file or arbitrary network tools are exposed.
+- The deployment does not modify llama.cpp. Existing prototype telemetry is preserved separately. The service database and root-side GOGIT publisher remain isolated; a separate future host sampler will provide continuous global GPU monitoring.
+
 ## **`Native telemetry and PHP monitor`**
 
 Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
@@ -137,8 +144,8 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 03 | Python environment | Complete |
 | 04 | GOGIT and CPU CI foundation | Complete |
 | 05 | Qwen structured tool-calling tests and production profile | Complete |
-| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | 06A complete; 06B acceptance pending |
-| 07 | Unprivileged runtime, sandbox and security validation | Planned |
+| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Complete |
+| 07 | Unprivileged runtime, sandbox and security validation | Acceptance pending |
 | 08 | Extended CI and agent workflow integration | Planned |
 | 09 | Historical reporting and regression tests | Planned |
 | 10 | Native telemetry validation and read-only supervision API | Planned |
