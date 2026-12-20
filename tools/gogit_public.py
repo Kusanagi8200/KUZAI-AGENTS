@@ -13,6 +13,19 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/agent_runtime_isolation.py": {
+        "SERVICE_ACTIVE": 1, "SERVICE_ENABLED": 1, "ACCOUNT_PASS": 1, "MAINPID_PASS": 1,
+        "NONROOT_PASS": 1, "NO_NEW_PRIVS_PASS": 1, "CAPABILITIES_EMPTY_PASS": 1,
+        "ROOT_HIDDEN_PASS": 1, "CODE_READONLY_PASS": 1, "ETC_READONLY_PASS": 1,
+        "CREDENTIAL_ENV_ABSENT": 1, "STATE_PRIVATE_PASS": 1, "SOCKET_PRIVATE_PASS": 1,
+        "UNKNOWN_COMMAND_REJECTED": 1, "UNPRIVILEGED_PEER_REJECTED": 1,
+        "LOOPBACK_CANARY_CONTROL_PASS": 1, "NETWORK_RESTRICTION_PASS": 1,
+        "RESOURCE_LIMITS_PASS": 1, "MODEL_SERVICE_ACTIVE": 1,
+        "DEPLOYED_CODE_HASH_PASS": 1, "UNIT_HASH_PASS": 1, "ANSWERS_PASS": 1,
+        "TASKS": 2, "REQUESTS": 8, "TOOLS": 6, "USAGE_RECORDS": 8, "TTFT_RECORDS": 8,
+        "DB_PERSISTENCE_PASS": 1, "DB_PRIVATE_PASS": 1, "DB_OWNER_PASS": 1,
+        "PERSISTED_TASKS": 1000000,
+    },
     "tools/public-audits/agent_runtime_telemetry.py": {
         "AUDIT_AGENT_PASS": 1, "CI_AGENT_PASS": 1, "TASKS": 2, "SUCCESS_TASKS": 2,
         "AGENTS": 2, "REQUESTS": 8, "STREAM_REQUESTS": 8, "TOOL_EVENTS": 6,
@@ -184,7 +197,7 @@ def prepare_report(step, audit):
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=420 if audit == "tools/public-audits/agent_runtime_telemetry.py" else 180 if audit == "tools/public-audits/agent_engine_live.py" else 1500 if audit in {"tools/public-audits/qwen35_production.py", "tools/public-audits/qwen35_native_capacity.py"} else 600 if audit in {"tools/public-audits/qwen35_budget_128_on.py", "tools/public-audits/qwen35_budget_512_on.py", "tools/public-audits/qwen35_budget_1024_on.py", "tools/public-audits/qwen35_budget_2048_on.py"} else 600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
+        timeout=180 if audit == "tools/public-audits/agent_runtime_isolation.py" else 420 if audit == "tools/public-audits/agent_runtime_telemetry.py" else 180 if audit == "tools/public-audits/agent_engine_live.py" else 1500 if audit in {"tools/public-audits/qwen35_production.py", "tools/public-audits/qwen35_native_capacity.py"} else 600 if audit in {"tools/public-audits/qwen35_budget_128_on.py", "tools/public-audits/qwen35_budget_512_on.py", "tools/public-audits/qwen35_budget_1024_on.py", "tools/public-audits/qwen35_budget_2048_on.py"} else 600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
         check=False,
     )
 
