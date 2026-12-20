@@ -13,6 +13,15 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/agent_engine_live.py": {
+        "AUDIT_AGENT_PASS": 1, "CI_AGENT_PASS": 1, "TASKS": 2, "SUCCESS_TASKS": 2,
+        "AGENTS": 2, "REQUESTS": 8, "TOOL_EVENTS": 6, "ACCEPTED_TOOLS": 6,
+        "USAGE_RECORDS": 8, "PROMPT_TOKENS": 262144, "COMPLETION_TOKENS": 4096,
+        "TOTAL_TOKENS": 262144, "REQUEST_ELAPSED_MS": 180000, "CLIENT_CPU_MS": 180000,
+        "WAL_PASS": 1, "PRIVATE_MODE_PASS": 1, "ATTRIBUTION_PASS": 1,
+        "NO_RAW_CONTENT_PASS": 1, "TTFT_NULL_PASS": 1, "UNKNOWN_REJECTED": 1,
+        "INVALID_ARGS_REJECTED": 1,
+    },
     "tools/public-audits/qwen35_native_capacity.py": {
         "API_PASS": 1, "MODEL_PASS": 1, "CONTEXT_PASS": 1, "TOKENIZE_PASS": 1,
         "TOKENIZED_PROMPT": 65536, "OUTPUT_REQUESTED": 8192, "PROMPT_TOKENS": 65536,
@@ -161,7 +170,7 @@ def prepare_report(step, audit):
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=1500 if audit in {"tools/public-audits/qwen35_production.py", "tools/public-audits/qwen35_native_capacity.py"} else 600 if audit in {"tools/public-audits/qwen35_budget_128_on.py", "tools/public-audits/qwen35_budget_512_on.py", "tools/public-audits/qwen35_budget_1024_on.py", "tools/public-audits/qwen35_budget_2048_on.py"} else 600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
+        timeout=180 if audit == "tools/public-audits/agent_engine_live.py" else 1500 if audit in {"tools/public-audits/qwen35_production.py", "tools/public-audits/qwen35_native_capacity.py"} else 600 if audit in {"tools/public-audits/qwen35_budget_128_on.py", "tools/public-audits/qwen35_budget_512_on.py", "tools/public-audits/qwen35_budget_1024_on.py", "tools/public-audits/qwen35_budget_2048_on.py"} else 600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
         check=False,
     )
 
