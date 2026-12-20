@@ -1,0 +1,71 @@
+"""KUZAI-AGENTS GOGIT public audit interface."""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from core.public_metrics import validate_step
+from core.public_report import build_report, serialize_report
+from core.git_transaction import git, require_synchronized
+
+AUDITS = {
+    "tools/public-audits/gogit_selftest.py": {
+        "SELFTEST_PASS": 1,
+        "SELFTEST_FAIL": 0,
+    },
+}
+
+
+def prepare_report(step, audit):
+    validate_step(step)
+    require_synchronized()
+
+    if audit not in AUDITS:
+        raise RuntimeError("Audit not authorized")
+
+    path = REPO / audit
+
+    if path.is_symlink() or path.resolve() != path or not path.is_file():
+        raise RuntimeError("Invalid audit path")
+
+    git("ls-files", "--error-unmatch", "--", audit)
+
+    producer = path.read_bytes()
+
+    result = subprocess.run(
+        [sys.executable, "-B", str(path)],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+    if result.returncode:
+        raise RuntimeError("Audit execution failed")
+
+    require_synchronized()
+
+    if path.read_bytes() != producer:
+        raise RuntimeError("Audit changed during execution")
+
+    return build_report(step, result.stdout, AUDITS[audit], producer)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--step", required=True)
+    parser.add_argument("--audit", required=True)
+    parser.add_argument("--dry-run", required=True, action="store_true")
+    args = parser.parse_args()
+
+    report = prepare_report(args.step, args.audit)
+    print(serialize_report(report), end="")
+
+
+if __name__ == "__main__":
+    main()
