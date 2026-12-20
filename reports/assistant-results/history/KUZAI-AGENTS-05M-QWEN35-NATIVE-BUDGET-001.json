@@ -1,0 +1,16 @@
+{
+  "metrics": {
+    "HELP_PASS": 1,
+    "PROCESS_UNIQUE": 1,
+    "REASONING_BUDGET_MESSAGE_OPTION": 1,
+    "REASONING_BUDGET_OPTION": 1,
+    "REASONING_FORMAT_OPTION": 1,
+    "REASONING_OPTION": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "a3226f16c18c8eeb9251b824ae75b9ab9085abd91954cc988c154542032fa0aa",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-NATIVE-BUDGET-001",
+  "timestamp_utc": "2026-12-20T17:51:15.641778+00:00"
+}
