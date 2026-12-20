@@ -1,0 +1,62 @@
+name: Historical scientific provenance CPU
+on:
+  pull_request:
+    paths:
+      - 'config/scientific_history_registry.json'
+      - 'tools/scientific_projection.py'
+      - 'tests/test_scientific_projection.py'
+      - '.github/workflows/scientific-provenance-cpu.yml'
+permissions:
+  contents: read
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify fixed public Git blobs without executing source
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, urllib.request
+          from tools.scientific_projection import REGISTRY, project, blob
+          def get(sha):
+              url="https://api.github.com/repos/Kusanagi8200/Mini-Kuzai/git/blobs/"+sha
+              with urllib.request.urlopen(url,timeout=20) as r:
+                  d=json.loads(r.read(300000))
+              raw=base64.b64decode(d["content"])
+              assert blob(raw)==sha
+              return raw
+          producers={
+              "tools/public-audits/phase03_v84_scientific_aggregate_001.py":"661b891869c9d66ff75d4651c75ed80461e2817c",
+              "tools/public-audits/phase03_v86_final_public_projection_001.py":"2123bd5cbbdde73e2a4dfc8576aa29823b454a53",
+              "tools/v86_scientific_aggregate.py":"d689a4faa9ac29ed2d2b280a379dfedc9fd64828"}
+          reports={}
+          raw_reports={}
+          for step,e in REGISTRY.items():
+              raw=get(e["blob"])
+              p=get(producers[e["producer"]]) if e["producer"] else None
+              result=project(step,raw,p)
+              reports[step]=json.loads(raw)
+              raw_reports[step]=raw
+              print(step,result["report_sha256"],"PASS")
+          v85=reports["PHASE03-SMOLTALK-V85-TECHNICAL-FINAL-001"]
+          evidence=get("50d20afd108266bfa4560ae058057cabd8c07778")
+          assert v85["evidence_closure_git_blob"]==blob(evidence)
+          assert v85["scientific_execution_completed"] is False
+          assert v85["closure_scope"]=="TECHNICAL_ONLY"
+          final=reports["PHASE03-SMOLTALK-V86-CONTROLLED-SCIENTIFIC-FINAL-001"]
+          review=reports["PHASE03-SMOLTALK-V86-CONTROLLED-SCIENTIFIC-REVIEW-001"]
+          execution=reports["V86-CONTROLLED-SCIENTIFIC-EXECUTION-001"]
+          assert final["review_git_blob"]==blob(raw_reports[review["step_id"]])
+          assert final["review_sha256"]==hashlib.sha256(raw_reports[review["step_id"]]).hexdigest()
+          assert review["execution_evidence"]["history_git_blob"]==blob(raw_reports[execution["step_id"]])
+          assert final["aggregate_sha256"]==review["execution_evidence"]["aggregate_sha256"]==execution["aggregate_sha256"]
+          assert final["run_id"]==review["execution_evidence"]["run_id"]==execution["run_id"]
+          assert review["aggregate"]==execution["aggregate"]
+          assert review["previous_scientific_step"]["git_blob_sha"]==REGISTRY["PHASE03-SMOLTALK-V84-MATCHED-FLIP-SET-CONTROL-001"]["blob"]
+          assert final["metrics"]["V86_PEAK_MEMORY_OBSERVATION_AVAILABLE"]==0
+          assert final["metrics"]["V86_TELEMETRY_RESERVE_ACCEPTED"]==1
+          print("PROVENANCE_LINKS=PASS")
+          PY
