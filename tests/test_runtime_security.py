@@ -13,7 +13,7 @@ def load(path,name):
 class RuntimeSecurityTests(unittest.TestCase):
     def test_control_allowlist(self):
         daemon=load("tools/agent_runtime_daemon.py","runtime_daemon_test")
-        for command in ("health","selftest","network-probe"):
+        for command in ("health","selftest","network-probe","project-audit"):
             self.assertTrue(daemon.authorize(0,command))
             self.assertFalse(daemon.authorize(1001,command))
         for command in ("shell","exec","selftest extra","", "health\nselftest"):

@@ -10,7 +10,7 @@ from pathlib import Path
 
 # The installed code tree is immutable to the service account.
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from core.agent_engine import AgentEngine
+from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit
 from core.agent_telemetry import Telemetry,uid,now_ms
 from core.agent_stream import stream_request
 
@@ -60,8 +60,31 @@ def synthetic():
         tools=count("SELECT count(*) FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE batch_id=? AND e.status='accepted'")
     return {"accepted":1,"answers":answers,"tasks":tasks,"requests":requests,"tools":tools,"batch_id":batch}
 
+def project_audit():
+    batch=uid()
+    expected=read_public_audit()["PERSISTED_SUCCESS_TASKS"]
+    def transport(messages):
+        return stream_request(messages,tool_names=AUDIT_TOOLS)
+    transport.transport_kind="sse"
+    answer_ok=0
+    with Telemetry(DB) as t:
+        engine=AgentEngine(t,transport,batch_id=batch,allowed_tools=AUDIT_TOOLS)
+        try:
+            answer=engine.run("KUZ-AUDIT",
+                "Call get_public_audit exactly once with empty arguments. Read the PERSISTED_SUCCESS_TASKS field. Reply only with that integer from the tool result.",
+                "How many successful tasks were persisted in the approved historical runtime audit?")
+            answer_ok=int(answer==str(expected))
+        except (OSError,ValueError,TypeError,KeyError,IndexError):
+            pass
+        db=t.db
+        count=lambda q: db.execute(q,(batch,)).fetchone()[0]
+        requests=count("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=?")
+        tools=count("SELECT count(*) FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE batch_id=? AND e.status='accepted' AND e.tool_name='get_public_audit'")
+        all_tools=count("SELECT count(*) FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE batch_id=?")
+    return {"accepted":1,"answer_pass":answer_ok,"requests":requests,"tools":tools,"all_tools":all_tools,"batch_id":batch}
+
 def authorize(peer_uid, command):
-    return peer_uid==0 and command in ("health","selftest","network-probe")
+    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit")
 
 def main():
     status=security_status()
@@ -108,6 +131,8 @@ def main():
                                     result={"accepted":1,"blocked":0}
                             except OSError:
                                 result={"accepted":1,"blocked":1}
+                        elif command=="project-audit":
+                            result=project_audit()
                         else:
                             result=synthetic()
                         conn.sendall((json.dumps(result)+"\n").encode())
