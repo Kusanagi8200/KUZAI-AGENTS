@@ -1,4 +1,5 @@
 """Bounded local agent loop; explicit per-run tool allowlists, no shell or arbitrary file access."""
+import hashlib
 import json
 import math
 import os
@@ -20,6 +21,9 @@ AUDIT_TOOLS = ("get_public_audit",)
 GOGIT_TOOLS = ("get_gogit_monitor",)
 GOGIT_SNAPSHOT = Path("/opt/kuzai-agents/gogit-monitor.json")
 GOGIT_KEYS = frozenset("AGENTS_ACTIVE APACHE_READ_PASS APACHE_WRITE_DENIED DB_PRIVATE_PASS MODEL_ACTIVE MONITOR_PASS PHP_PASS SCHEMA_PASS SNAPSHOT_FRESH TIMER_ACTIVE TIMER_ENABLED".split())
+SCIENCE_TOOLS = ("get_mini_kuzai_scientific_history",)
+SCIENCE_SNAPSHOT = Path("/opt/kuzai-agents/scientific-history.json")
+SCIENCE_SHA256 = "06ea4beb5684fa8db0a5d2b6f4fd9ab9dfaf6b79049735c60429714a7190b23c"
 MINI_TOOLS = ("get_mini_kuzai_v86",)
 MINI_SNAPSHOT = Path("/opt/kuzai-agents/mini-kuzai-v86.json")
 MINI_KEYS = frozenset({"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS",
@@ -78,7 +82,24 @@ def validate_gogit_snapshot(data):
 def read_gogit_monitor():
     return read_snapshot(GOGIT_SNAPSHOT,validate_gogit_snapshot)
 
+def read_scientific_history():
+    fd=os.open(SCIENCE_SNAPSHOT,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,"rb") as stream:
+        st=os.fstat(stream.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_uid!=0 or st.st_gid!=0 or stat.S_IMODE(st.st_mode)!=0o644 or not 0<st.st_size<=32768:
+            raise ValueError("Untrusted scientific snapshot")
+        raw=stream.read(32769)
+    if len(raw)>32768 or hashlib.sha256(raw).hexdigest()!=SCIENCE_SHA256:
+        raise ValueError("Scientific snapshot digest mismatch")
+    data=json.loads(raw,object_pairs_hook=unique_object)
+    if type(data) is not dict or set(data)!={"schema_version","historical","provenance_links_verified","reports"} or type(data["schema_version"]) is not int or data["schema_version"]!=1 or data["historical"] is not True or data["provenance_links_verified"] is not True or type(data["reports"]) is not dict or len(data["reports"])!=5:
+        raise ValueError("Scientific snapshot schema mismatch")
+    return data
+
 def tool_schema(name):
+    if name in SCIENCE_TOOLS:
+        return {"type":"function","function":{"name":name,"description":"Read five pinned historical scientific reports V84-V86; V85 technical only, not current state. No arguments.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
+
     if name in GOGIT_TOOLS:
         return {"type":"function","function":{"name":name,"description":"Read pinned historical monitor qualification, not live state. No arguments.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
 
@@ -104,9 +125,13 @@ def unique_object(pairs):
     return result
 
 def dispatch(name, raw, allowed_tools=TOOL_NAMES):
-    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS+GOGIT_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
+    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS+GOGIT_TOOLS+SCIENCE_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError("Tool rejected")
     args = json.loads(raw, object_pairs_hook=unique_object)
+    if name in SCIENCE_TOOLS:
+        if type(args) is not dict or args:
+            raise ValueError("Scientific tool accepts no arguments")
+        return json.dumps(read_scientific_history(),sort_keys=True)
     if name in GOGIT_TOOLS:
         if type(args) is not dict or args:
             raise ValueError("GOGIT tool accepts no arguments")
@@ -160,7 +185,7 @@ class AgentEngine:
     def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
         self.batch_id = batch_id
-        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS,GOGIT_TOOLS):
+        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS,GOGIT_TOOLS,SCIENCE_TOOLS):
             raise ValueError('Unapproved tool profile')
         self.allowed_tools=tuple(allowed_tools)
         self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport
@@ -170,6 +195,8 @@ class AgentEngine:
             raise ValueError("Prompt bound exceeded")
         if self.allowed_tools == GOGIT_TOOLS and agent_id != "KUZ-AUDIT":
             raise ValueError("GOGIT identity denied")
+        if self.allowed_tools == SCIENCE_TOOLS and agent_id != "KUZ-MINI":
+            raise ValueError("Scientific identity denied")
         task = self.telemetry.start_task(agent_id,self.batch_id)
         success = False
         messages = [{"role":"system","content":instruction},{"role":"user","content":prompt}]
