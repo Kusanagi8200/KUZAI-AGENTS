@@ -11,7 +11,7 @@ from pathlib import Path
 
 # The installed code tree is immutable to the service account.
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai,TOOL_NAMES,CI_ADD_TOOLS,unique_object,GOGIT_TOOLS,read_gogit_monitor
+from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai,TOOL_NAMES,CI_ADD_TOOLS,unique_object,GOGIT_TOOLS,read_gogit_monitor,SCIENCE_TOOLS,read_scientific_history
 from core.agent_telemetry import Telemetry,uid,now_ms
 from core.agent_stream import stream_request
 
@@ -101,6 +101,24 @@ def gogit_audit():
         events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=?",(batch,)).fetchall()
         requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=?",(batch,)).fetchone()[0]
     return {"accepted":1,"answer_pass":int(answer_ok and events==[("get_gogit_monitor","accepted")] and requests==2),"requests":requests,"tools":len(events),"batch_id":batch}
+
+def scientific_audit():
+    batch=uid()
+    expected=len(read_scientific_history()["reports"])
+    def transport(messages):
+        return stream_request(messages,tool_names=SCIENCE_TOOLS)
+    transport.transport_kind="sse"
+    answer_ok=0
+    with Telemetry(DB) as t:
+        engine=AgentEngine(t,transport,batch_id=batch,allowed_tools=SCIENCE_TOOLS)
+        try:
+            answer=engine.run("KUZ-MINI","Call get_mini_kuzai_scientific_history exactly once with empty arguments. Count the entries in reports. Reply only with that integer.","How many historical reports are in the approved scientific snapshot?")
+            answer_ok=int(answer==str(expected))
+        except (OSError,ValueError,TypeError,KeyError,IndexError):
+            pass
+        events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=?",(batch,)).fetchall()
+        requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=?",(batch,)).fetchone()[0]
+    return {"accepted":1,"answer_pass":answer_ok,"requests":requests,"tools":len(events),"batch_id":batch}
 
 def mini_audit():
     batch=uid()
@@ -229,7 +247,7 @@ def orchestrate():
     return {"accepted":1,"batch_id":batch,**flags}
 
 def authorize(peer_uid, command):
-    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit","orchestrate","gogit-audit")
+    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit","orchestrate","gogit-audit","science-audit")
 
 def main():
     status=security_status()
@@ -280,6 +298,8 @@ def main():
                             result=project_audit()
                         elif command=="gogit-audit":
                             result=gogit_audit()
+                        elif command=="science-audit":
+                            result=scientific_audit()
                         elif command=="mini-audit":
                             result=mini_audit()
                         elif command=="orchestrate":
