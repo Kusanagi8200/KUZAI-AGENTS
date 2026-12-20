@@ -13,6 +13,30 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/qwen35_context_8192.py": {
+        "TARGET_TOKENS": 8192, "TOKENIZE_PASS": 1, "API_PASS": 1, "CONTEXT_PASS": 1,
+        "START_PASS": 1, "MIDDLE_PASS": 1, "END_PASS": 1, "RETRIEVAL_PASS": 1,
+        "PROMPT_TOKENS": 65536, "COMPLETION_TOKENS": 128, "ELAPSED_MS": 900000,
+        "GPU_FREE_MIN_MIB": 1000000, "GPU_SAMPLES": 1000, "FINISH_STOP": 1,
+    },
+    "tools/public-audits/qwen35_context_16384.py": {
+        "TARGET_TOKENS": 16384, "TOKENIZE_PASS": 1, "API_PASS": 1, "CONTEXT_PASS": 1,
+        "START_PASS": 1, "MIDDLE_PASS": 1, "END_PASS": 1, "RETRIEVAL_PASS": 1,
+        "PROMPT_TOKENS": 65536, "COMPLETION_TOKENS": 128, "ELAPSED_MS": 900000,
+        "GPU_FREE_MIN_MIB": 1000000, "GPU_SAMPLES": 1000, "FINISH_STOP": 1,
+    },
+    "tools/public-audits/qwen35_context_32768.py": {
+        "TARGET_TOKENS": 32768, "TOKENIZE_PASS": 1, "API_PASS": 1, "CONTEXT_PASS": 1,
+        "START_PASS": 1, "MIDDLE_PASS": 1, "END_PASS": 1, "RETRIEVAL_PASS": 1,
+        "PROMPT_TOKENS": 65536, "COMPLETION_TOKENS": 128, "ELAPSED_MS": 900000,
+        "GPU_FREE_MIN_MIB": 1000000, "GPU_SAMPLES": 1000, "FINISH_STOP": 1,
+    },
+    "tools/public-audits/qwen35_context_61440.py": {
+        "TARGET_TOKENS": 61440, "TOKENIZE_PASS": 1, "API_PASS": 1, "CONTEXT_PASS": 1,
+        "START_PASS": 1, "MIDDLE_PASS": 1, "END_PASS": 1, "RETRIEVAL_PASS": 1,
+        "PROMPT_TOKENS": 65536, "COMPLETION_TOKENS": 128, "ELAPSED_MS": 900000,
+        "GPU_FREE_MIN_MIB": 1000000, "GPU_SAMPLES": 1000, "FINISH_STOP": 1,
+    },
     "tools/public-audits/qwen35_streaming.py": {
         "API_PASS": 1, "SSE_DONE": 1, "FIRST_FRAGMENT_AVAILABLE": 1,
         "FIRST_VISIBLE_AVAILABLE": 1, "FIRST_FRAGMENT_MS": 60000,
@@ -108,7 +132,7 @@ def prepare_report(step, audit):
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
         check=False,
     )
 
