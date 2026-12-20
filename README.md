@@ -1,2 +1,136 @@
 # KUZAI-AGENTS
-Local AI Agent Orchestration Framework Open source · Self-hosted · Python · llama.cpp · Qwen
+
+Local AI Agent Orchestration Framework — Open source · Self-hosted · Python · llama.cpp · Qwen
+
+**BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
+
+## Project status — 2026-12-20
+
+**Foundation operational — STEP 04 complete. Next: STEP 05, local model tool-calling evaluation.**
+
+KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
+
+## Architecture
+
+- FHC2: local Python orchestration and GPU inference through the existing llama.cpp service.
+- Qwen: existing Qwen3-8B Q5_K_M model, API model ID `qwen3-8b-q5km`.
+- GitHub Actions: CPU-based automated tests and technical checks.
+- GOGIT: independent, allowlisted public audit reporting, with verified backups and Git publication.
+- Planned: SQLite task state, structured tool contracts, isolated unprivileged agent runtime and human approval gates.
+
+No paid AI subscription or additional model download is required for the planned initial tool-calling tests. Agent execution and orchestration are not yet operational.
+
+## Validated installation
+
+| Component | Status |
+| --- | --- |
+| FHC2 Ubuntu 24.04.5 LTS, Intel i9-13900H, 32 GB RAM, RTX 5060 Laptop 8 GB | Validated |
+| Python 3.12.3, isolated virtual environment, SQLite 3.45.1 | Validated |
+| Existing llama.cpp API health and model discovery | Validated |
+| Git repository and main branch synchronization | Validated at STEP 04U |
+| GitHub Actions CPU CI | Passed for publisher commit |
+| GOGIT dry-run, publication and independent remote retrieval | Passed |
+| Model tool calling | Not yet tested |
+| Agent runtime and isolation | Planned |
+
+## Installation and local checks
+
+On a Linux development host with Git and Python 3.12 (including venv support):
+
+```bash
+git clone https://github.com/Kusanagi8200/KUZAI-AGENTS.git
+cd KUZAI-AGENTS
+python3.12 -m venv .venv
+.venv/bin/python -B -m unittest discover -s tests -v
+.venv/bin/python -B tools/public-audits/gogit_selftest.py
+```
+
+The current reporting foundation uses the Python standard library. The production publisher currently targets the canonical repository and an FHC2-specific backup location; it is not a portable installer or an agent service.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `core/public_metrics.py` | Strict numeric metric validation |
+| `core/public_report.py` | Structured JSON reports and producer SHA-256 |
+| `core/report_storage.py` | Verified backups and duplicate checks |
+| `core/git_transaction.py` | Repository identity, synchronization and staging gates |
+| `tools/gogit_public.py` | Allowlisted audit execution and dry-run |
+| `tools/gogit_publish.py` | Explicitly authorized publication |
+| `tools/public-audits/` | Approved audit producers |
+| `tests/` | Persistent unit tests |
+| `.github/workflows/ci.yml` | CPU CI |
+| `reports/assistant-results/` | Latest public reports and historical records |
+
+## GOGIT workflow
+
+GOGIT executes approved, versioned audits, validates bounded numeric metrics, generates JSON and text reports, preserves historical STEP IDs, verifies backups, restricts staged files and checks local/remote synchronization. Concurrent publisher executions are rejected.
+
+Dry-run from a clean, synchronized main branch:
+
+```bash
+.venv/bin/python -B tools/gogit_public.py \
+  --step KUZAI-AGENTS-DRYRUN-001 \
+  --audit tools/public-audits/gogit_selftest.py \
+  --dry-run
+```
+
+Publication requires explicit authorization and a unique STEP ID. Agents must not receive the publisher's privileged credentials.
+
+- [Latest JSON report](reports/assistant-results/latest.json)
+- [Latest text report](reports/assistant-results/latest.txt)
+- [Report history](reports/assistant-results/history/)
+- [First successful publication](reports/assistant-results/history/KUZAI-AGENTS-04U-FIRST-PUBLICATION-001.json)
+- [Validated publisher CI run](https://github.com/Kusanagi8200/KUZAI-AGENTS/actions/runs/50645570263)
+
+Milestones: foundation commit `8acb092`, publisher commit `727370e`, first report commit `5519627`. The first report was independently retrieved from GitHub; latest and historical blobs matched.
+
+## Planned agents
+
+| Agent | Intended role |
+| --- | --- |
+| KUZ-AUDIT | Read-only technical audits |
+| KUZ-CI | CI and test-result analysis |
+| KUZ-DOC | Documentation proposals |
+| KUZ-DEV | Supervised code-change proposals |
+| KUZ-REVIEW | Independent change review |
+| KUZ-ORCHESTRATOR | Task routing and approval gates |
+
+## Roadmap
+
+| Step | Milestone | Status |
+| --- | --- | --- |
+| 01 | FHC2 preflight | Complete |
+| 02 | Independent Git repository | Complete |
+| 03 | Python environment | Complete |
+| 04 | GOGIT and CPU CI foundation | Complete |
+| 05 | Qwen structured tool-calling tests | Next |
+| 06 | First read-only agent prototype | Planned |
+| 07 | Unprivileged runtime, sandbox and security validation | Planned |
+| 08 | Extended CI and agent workflow integration | Planned |
+| 09 | Historical reporting and regression tests | Planned |
+| 10 | Controlled Mini-Kuzai integration | Planned |
+
+Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
+
+## Security and operating constraints
+
+- Local inference first; no autonomous privileged shell execution, merge, deployment or external publication.
+- Separate agent runtime from root credentials and the trusted GOGIT publisher.
+- Explicit approval for write operations; no forced Git pushes.
+- Timestamped, integrity-checked backups before configuration changes.
+- No secrets, private conversations or raw audit output in public reports.
+- No Mini-Kuzai training, BLIND access or V87 start as part of this installation.
+
+## Known limitations
+
+Tool calling is unverified. The nonprivileged runtime and access boundaries remain to be implemented. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The existing model API exposure requires a security review before agent integration.
+
+## Project
+
+Part of THE KUZ NETWORK / KUZLAB. Independent, self-hosted research and development.
+
+- [Mini-Kuzai](https://github.com/Kusanagi8200/Mini-Kuzai)
+- [KUZAI.ORG](https://kuzai.org)
+
+Open-source intent; licensing terms should be formalized in a dedicated LICENSE file before distribution.
