@@ -1,16 +1,24 @@
 {
   "metrics": {
-    "HELP_PASS": 1,
-    "PROCESS_UNIQUE": 1,
-    "REASONING_BUDGET_MESSAGE_OPTION": 1,
-    "REASONING_BUDGET_OPTION": 1,
-    "REASONING_FORMAT_OPTION": 1,
-    "REASONING_OPTION": 1
+    "ANSWER_PASS": 1,
+    "API_PASS": 1,
+    "BUDGET_OBSERVED": 0,
+    "BUDGET_REQUESTED": 128,
+    "COMPLETION_TOKENS": 2131,
+    "ELAPSED_MS": 54731,
+    "FINISH_STOP": 1,
+    "PROMPT_TOKENS": 50,
+    "REASONING_PRESENT": 1,
+    "REASONING_TOKENS": 2126,
+    "REASONING_TOKENS_AVAILABLE": 1,
+    "THINKING_ENABLED": 1,
+    "VISIBLE_TOKENS": 2,
+    "VISIBLE_TOKENS_AVAILABLE": 1
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "a3226f16c18c8eeb9251b824ae75b9ab9085abd91954cc988c154542032fa0aa",
+  "producer_sha256": "6a605e28be05aec4ec2105cc5d222c2403bbfed39a92b1f9fe828c4267844257",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-05M-QWEN35-NATIVE-BUDGET-001",
-  "timestamp_utc": "2026-12-20T17:51:15.641778+00:00"
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-BUDGET128-001",
+  "timestamp_utc": "2026-12-20T17:55:27.087854+00:00"
 }
