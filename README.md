@@ -210,8 +210,8 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 ## **`STEP 09A bounded multi-agent orchestration`**
 
 - Fixed sequence KUZ-AUDIT, KUZ-MINI and KUZ-CI, with a shared telemetry batch identifier.
-- Each stage must call its approved tool exactly once and return the validated result. KUZ-MINI hands its two verified record counts to KUZ-CI for a read-only total.
+- Each stage must call its approved tool exactly once and return the validated result. The first live attempt stopped at KUZ-MINI; two tools and four requests completed, but the paired text response was not accepted. The initial report does not determine the exact reason. The corrected workflow reads the actual structured tool payload, verifies it against the fixed snapshot, checks the agent's single integer response, and hands the two verified counts to KUZ-CI for a read-only total.
 - Stop on failure; no arbitrary task, shell, Git write, CI dispatch, training or BLIND access. Historical data only. Business-level acceptance is recorded in GOGIT; SQLite task status remains engine-level execution status.
-- CPU tests and live FHC2 acceptance required.
+- [First attempt (failed acceptance)](reports/assistant-results/history/KUZAI-AGENTS-09A-ORCHESTRATION-001.json) remains immutable. Corrected audit uses a new producer and new step IDs. Numerical diagnosis: FAIL_STAGE 0/1/2/3 (none/AUDIT/MINI/CI), FAIL_KIND 0/1/2/3/4 (none/execution/format/value/tool contract). CPU tests and live FHC2 acceptance required.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
