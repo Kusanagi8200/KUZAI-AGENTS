@@ -3,9 +3,9 @@
     "ANSWER_PASS": 1,
     "API_PASS": 1,
     "BUDGET_OBSERVED": 0,
-    "BUDGET_REQUESTED": 1024,
+    "BUDGET_REQUESTED": 2048,
     "COMPLETION_TOKENS": 2131,
-    "ELAPSED_MS": 57050,
+    "ELAPSED_MS": 57273,
     "FINISH_STOP": 1,
     "PROMPT_TOKENS": 50,
     "REASONING_PRESENT": 1,
@@ -16,9 +16,9 @@
     "VISIBLE_TOKENS_AVAILABLE": 1
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "14479d8d37a777d5f1b449a64fe1051d31e4ab4fb76f2136284c4bc5cc8d66e8",
+  "producer_sha256": "62171ad9ab889c80aabc6bc1d4ca96192395e10f688d3fe5d368a4b2f9d2a1f4",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-05M-QWEN35-BUDGET1024-001",
-  "timestamp_utc": "2026-12-20T17:57:29.747306+00:00"
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-BUDGET2048-001",
+  "timestamp_utc": "2026-12-20T17:58:31.551973+00:00"
 }
