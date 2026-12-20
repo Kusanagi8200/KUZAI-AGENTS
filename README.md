@@ -1,4 +1,4 @@
-# KUZAI-AGENTS
+# **`KUZAI-AGENTS`**
 
 Local AI Agent Orchestration Framework - Open source · Self-hosted · Python · llama.cpp · Qwen
 
@@ -8,13 +8,13 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ---
 
-## Project status - 2026-12-20
+## **`Project status - 2026-12-20`**
 
 **Foundation operational - STEP 04 complete. Next: STEP 05, local model tool-calling evaluation.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
-## Architecture
+## **`Architecture`**
 
 - FHC2: local Python orchestration and GPU inference through the existing llama.cpp service.
 - Qwen: existing Qwen3-8B Q5_K_M model, API model ID `qwen3-8b-q5km`.
@@ -24,7 +24,7 @@ KUZAI-AGENTS is an independent research and development project for controlled l
 
 No paid AI subscription or additional model download is required for the planned initial tool-calling tests. Agent execution and orchestration are not yet operational.
 
-## Validated installation
+## **`Validated installation`**
 
 | Component | Status |
 | --- | --- |
@@ -37,7 +37,7 @@ No paid AI subscription or additional model download is required for the planned
 | Model tool calling | Not yet tested |
 | Agent runtime and isolation | Planned |
 
-## Installation and local checks
+## **`Installation and local checks`**
 
 On a Linux development host with Git and Python 3.12 (including venv support):
 
@@ -51,7 +51,7 @@ python3.12 -m venv .venv
 
 The current reporting foundation uses the Python standard library. The production publisher currently targets the canonical repository and an FHC2-specific backup location; it is not a portable installer or an agent service.
 
-## Repository layout
+## **`Repository layout`**
 
 | Path | Purpose |
 | --- | --- |
@@ -66,7 +66,7 @@ The current reporting foundation uses the Python standard library. The productio
 | `.github/workflows/ci.yml` | CPU CI |
 | `reports/assistant-results/` | Latest public reports and historical records |
 
-## GOGIT workflow
+## **`GOGIT workflow`**
 
 GOGIT executes approved, versioned audits, validates bounded numeric metrics, generates JSON and text reports, preserves historical STEP IDs, verifies backups, restricts staged files and checks local/remote synchronization. Concurrent publisher executions are rejected.
 
@@ -89,7 +89,7 @@ Publication requires explicit authorization and a unique STEP ID. Agents must no
 
 Milestones: foundation commit `8acb092`, publisher commit `727370e`, first report commit `5519627`. The first report was independently retrieved from GitHub; latest and historical blobs matched.
 
-## Planned agents
+## **`Planned agents`**
 
 | Agent | Intended role |
 | --- | --- |
@@ -100,7 +100,7 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 | KUZ-REVIEW | Independent change review |
 | KUZ-ORCHESTRATOR | Task routing and approval gates |
 
-## Roadmap
+## **`Roadmap`**
 
 | Step | Milestone | Status |
 | --- | --- | --- |
@@ -117,14 +117,15 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
 
-## Documentation conventions
+## **`Documentation conventions`**
 
 - Use only the ASCII hyphen-minus (`-`, U+002D) for prose dashes. Do not use Unicode em or en dashes.
 - Apply this rule to README files, technical documentation and future editorial publications.
 - Preserve immutable historical reports and source data.
 - Use THE KUZ NETWORK signature and project-specific flat-square badges in README files.
+- Format all Markdown headings and subheadings using bold inline code (for example, ``## **`Section title`**``), matching the signature's grey background.
 
-## Security and operating constraints
+## **`Security and operating constraints`**
 
 - Local inference first; no autonomous privileged shell execution, merge, deployment or external publication.
 - Separate agent runtime from root credentials and the trusted GOGIT publisher.
@@ -133,11 +134,11 @@ Isolation must be validated before any real agent execution against system resou
 - No secrets, private conversations or raw audit output in public reports.
 - No Mini-Kuzai training, BLIND access or V87 start as part of this installation.
 
-## Known limitations
+## **`Known limitations`**
 
 Tool calling is unverified. The nonprivileged runtime and access boundaries remain to be implemented. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The existing model API exposure requires a security review before agent integration.
 
-## Project
+## **`Project`**
 
 Part of THE KUZ NETWORK / KUZLAB. Independent, self-hosted research and development.
 
