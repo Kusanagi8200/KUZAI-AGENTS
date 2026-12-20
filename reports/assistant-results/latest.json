@@ -1,0 +1,12 @@
+{
+  "metrics": {
+    "SELFTEST_FAIL": 0,
+    "SELFTEST_PASS": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "08a81d0649caa3ba9ecaf168d97abbaefea5a184a9bb8a3098a1b7851cde2954",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-04U-FIRST-PUBLICATION-001",
+  "timestamp_utc": "2026-12-20T15:44:07.017858+00:00"
+}
