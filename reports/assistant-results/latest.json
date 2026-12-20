@@ -3,8 +3,8 @@
     "ANSWER_PASS": 1,
     "ISOLATION_PASS": 1,
     "MODEL_UNCHANGED": 1,
-    "MONITOR_TOOL_PASS": 0,
-    "QUALIFICATION_PASS": 0,
+    "MONITOR_TOOL_PASS": 1,
+    "QUALIFICATION_PASS": 1,
     "REQUEST_COUNT_PASS": 1,
     "SNAPSHOT_PASS": 1,
     "TOOL_COUNT_PASS": 1
@@ -13,6 +13,6 @@
   "producer_sha256": "0bfdb7a5b20bc3bbc4f5fcdd1908cc7b8db485c2b52941b5087cc411452b458f",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-10B-GOGIT-RUNTIME-003",
-  "timestamp_utc": "2026-12-20T21:57:28.951174+00:00"
+  "step_id": "KUZAI-AGENTS-10B-GOGIT-RUNTIME-004",
+  "timestamp_utc": "2026-12-20T22:08:13.035819+00:00"
 }
