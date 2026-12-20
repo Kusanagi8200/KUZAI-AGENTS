@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A accepted; 10B under qualification |
+| 10 | Extended read-only agent tools | 10A/10B accepted; 10C planned |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -224,6 +224,12 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 - [Tool registry and security policy](docs/STEP-10A-TOOLS.md).
 - [09B final GOGIT](reports/assistant-results/history/KUZAI-AGENTS-09B-MONITOR-FINAL-002.json): 11/11 technical checks passed. [Mini-Kuzai documentation PR #51](https://github.com/Kusanagi8200/Mini-Kuzai/pull/51) merged after CPU documentation validation.
-- STEP 10B uses a pinned historical monitor report projection and a dedicated KUZ-AUDIT profile. Root-only export and control command are under CPU qualification; no direct agent GitHub credentials or V87 start. Monitor tool-name allowlist update and live qualification remain pending.
+- STEP 10B uses a pinned historical monitor report projection and a dedicated KUZ-AUDIT profile. Root-only export and control command are qualified; no direct agent GitHub credentials or V87 start.
+
+## **`STEP 10B acceptance`**
+
+- [Live GOGIT qualification 004](reports/assistant-results/history/KUZAI-AGENTS-10B-GOGIT-RUNTIME-004.json): 8/8 checks passed. Fixed historical report only, not live GitHub state.
+- PR #38 corrected persisted tool identity; PR #39 corrected WAL/SHM sandbox access. The exporter retains SQL read-only mode and a read-only main database mount, but its private state directory is writable for sidecars. This is a security tradeoff, not a fully read-only filesystem boundary. Apache remains isolated.
+- [STEP 10C plan](docs/STEP-10C-PLAN.md): historical scientific reports only; V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
