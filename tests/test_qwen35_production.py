@@ -63,6 +63,16 @@ class Qwen35ProductionTests(unittest.TestCase):
         self.assertFalse(install.trial_matches(args + ["--unknown", "1"]))
         self.assertFalse(install.trial_matches(args + ["--ctx-size", "65536"]))
 
+    def test_native_capacity_distinguishes_limit_and_early_stop(self):
+        audit = load("qwen35_native_capacity", "tools/public-audits/qwen35_native_capacity.py")
+        fixture = {"tokens_evaluated": 23000, "tokens_predicted": 8192,
+                   "stop_type": "limit", "truncated": False}
+        self.assertEqual(audit.assess(fixture, 23000)["CAPACITY_PASS"], 1)
+        self.assertEqual(audit.assess(dict(fixture, tokens_predicted=7978, stop_type="eos"), 23000)["CAPACITY_PASS"], 0)
+        self.assertEqual(audit.assess(dict(fixture, truncated=True), 23000)["CAPACITY_PASS"], 0)
+        self.assertEqual(audit.assess(dict(fixture, tokens_evaluated=20000), 23000)["CAPACITY_PASS"], 0)
+        self.assertEqual(audit.assess(dict(fixture, tokens_evaluated=22999), 23000)["CAPACITY_PASS"], 1)
+
     def test_capacity_contract(self):
         audit = load("qwen35_production", "tools/public-audits/qwen35_production.py")
         publisher = load("gogit_public_profile", "tools/gogit_public.py")
