@@ -143,7 +143,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 - Distinguish global llama.cpp counters from per-request and per-agent measurements. Validate concurrent attribution and mark unavailable measurements explicitly.
 - Collect CPU, RAM, GPU utilization, VRAM, temperature, power, slots and request activity. Provide live and historical per-agent and system views.
 - Use bounded asynchronous collection, SQLite WAL, configurable retention and a read-only local supervision API. Measure monitoring overhead and dropped events.
-- Install the PHP/JavaScript dashboard under the planned `monitor/` directory after engine installation and security validation. Its failure must not stop agents.
+- The PHP/JavaScript dashboard is deployed; versioned installation components reside in `monitor/` and `tools/`. Its failure must not stop agents.
 - Include LLM LIVE, SYSTEM LIVE, AGENTS LIVE, TASKS LIVE, TOKEN ANALYTICS, GOGIT / CI, HISTORY and SECURITY views.
 - No raw prompts or responses stored by default, no privileged credentials in PHP, and no private telemetry published to GitHub. GOGIT remains restricted to approved public audit metrics.
 
@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | Planned |
+| 10 | Extended read-only agent tools | 10A inventory and policy under qualification |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -185,7 +185,7 @@ Isolation must be validated before any real agent execution against system resou
 
 ## **`Known limitations`**
 
-Synthetic tool calling is validated. The STEP 06 prototype is not a security sandbox: the nonprivileged runtime and access boundaries remain to be implemented. STEP 06B adds bounded SSE and global host sampling; live validation is pending. Native generation rate remains nullable if the backend omits timings. TTFT is first generated fragment; first visible text is recorded independently. GPU metrics remain explicitly system-wide. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The model API is bound to loopback; authorization and inter-process access boundaries require further review before real agent integration.
+Synthetic tool calling and the STEP 07 unprivileged runtime are validated. STEP 09A orchestration and STEP 09B monitor are technically accepted. Native generation rate remains nullable if the backend omits timings. TTFT is first generated fragment; first visible text is recorded independently. GPU metrics remain explicitly system-wide. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The model API is bound to loopback; new tool profiles require separate boundary qualification.
 
 ## **`Project`**
 
@@ -219,5 +219,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - Dedicated five-second systemd timer exports bounded read-only SQLite metadata to a private snapshot readable by Apache. Apache cannot write the snapshot directory or read the database.
 - PHP/JavaScript dashboard extends the existing monitor at `/var/www/html/KUZAI-MONITOR`. Global GPU metrics are not per-agent measurements.
 - The layout patch versions the FHC2 visual refinements: agent section order, compact values, batch wrapping, chart spacing, individual card inversion and dynamic model banner. First-install tooling backs up both PHP files and validates syntax before installation. Model discovery uses loopback /v1/models with an 800 ms timeout per refresh. Existing installations must not rerun the first-install script; live reconciliation and qualification are separate. V87 remains paused.
+
+## **`STEP 10A tool inventory`**
+
+- [Tool registry and security policy](docs/STEP-10A-TOOLS.md).
+- [09B final GOGIT](reports/assistant-results/history/KUZAI-AGENTS-09B-MONITOR-FINAL-002.json): 11/11 technical checks passed. [Mini-Kuzai documentation PR #51](https://github.com/Kusanagi8200/Mini-Kuzai/pull/51) merged after CPU documentation validation.
+- STEP 10B will use trusted local public-report projections; no direct agent GitHub credentials or V87 start.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
