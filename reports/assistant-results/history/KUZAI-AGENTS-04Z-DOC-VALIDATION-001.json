@@ -1,0 +1,15 @@
+{
+  "metrics": {
+    "DOC_BADGES_PASS": 1,
+    "DOC_DASH_PASS": 1,
+    "DOC_HEADINGS_PASS": 1,
+    "DOC_SIGNATURE_PASS": 1,
+    "WORKTREE_CLEAN": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "f1dc1074fed9af3fff6ecbc68283b93a65fb51fa836986b5974794f3a29b494d",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-04Z-DOC-VALIDATION-001",
+  "timestamp_utc": "2026-12-20T16:04:53.688463+00:00"
+}
