@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "API_PASS": 1,
+    "COMPLETION_TOKENS": 16,
+    "FIRST_FRAGMENT_AVAILABLE": 1,
+    "FIRST_FRAGMENT_MS": 176,
+    "FIRST_VISIBLE_AVAILABLE": 1,
+    "FIRST_VISIBLE_MS": 176,
+    "OUTPUT_TOKENS_PER_SEC_X100": 3077,
+    "PROMPT_TOKENS": 26,
+    "SSE_DONE": 1,
+    "TOTAL_MS": 520,
+    "USAGE_AVAILABLE": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "2af00c2012463a5dacb9b4c4338f84b2f7c535593a8084ef9bf01ca33ff4bca4",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-STREAMING-001",
+  "timestamp_utc": "2026-12-20T17:12:49.713102+00:00"
+}
