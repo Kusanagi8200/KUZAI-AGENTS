@@ -13,6 +13,12 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/qwen_multi_tools.py": {
+        "CHAIN_PASS": 1, "FIRST_TOOL_PASS": 1, "SECOND_TOOL_PASS": 1,
+        "FINAL_RESULT_PASS": 1, "INVALID_ARGS_REJECTED": 1, "UNKNOWN_TOOL_REJECTED": 1,
+        "REQUEST_COUNT": 3, "PROMPT_TOKENS": 300000, "COMPLETION_TOKENS": 300000,
+        "USAGE_AVAILABLE": 3, "LATENCY_1_MS": 60000, "LATENCY_2_MS": 60000, "LATENCY_3_MS": 60000,
+    },
     "tools/public-audits/qwen_tool_calling.py": {
         "API_PASS": 1, "TOOL_CALL_PASS": 1, "ARGUMENTS_PASS": 1,
         "TOOL_RESULT_PASS": 1, "REPEAT_PASS": 1, "UNKNOWN_TOOL_REJECTED": 1,
