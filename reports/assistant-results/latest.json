@@ -1,28 +1,22 @@
 {
   "metrics": {
-    "BACKUP_HASH_PASS": 1,
-    "BATCHES_PASS": 1,
+    "ANSWER_PASS": 1,
+    "ARGUMENT_REJECTION_PASS": 1,
     "CODE_HASH_PASS": 1,
-    "CONCURRENT_CLIENTS": 2,
-    "LIVE_DB_INTEGRITY": 1,
     "MODEL_UNCHANGED": 1,
-    "PERSISTED_SUCCESS_TASKS": 8,
-    "RECOVERY_NO_INFERENCE": 1,
-    "RECOVERY_PASS": 1,
-    "REQUESTS": 10,
-    "RESTORE_PASS": 1,
-    "SERIALIZATION_PASS": 1,
-    "SERVICE_ACTIVE": 1,
-    "SERVICE_ENABLED": 1,
-    "TASKS": 4,
-    "TOOLS": 6,
-    "TTFT_RECORDS": 10,
-    "USAGE_RECORDS": 10
+    "PROFILE_DENIAL_PASS": 1,
+    "READ_TOOL_CALLS": 1,
+    "REQUESTS": 2,
+    "SNAPSHOT_PASS": 1,
+    "TOTAL_TOOL_CALLS": 1,
+    "TTFT_RECORDS": 2,
+    "UNKNOWN_TOOL_REJECTION_PASS": 1,
+    "USAGE_RECORDS": 2
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "13630d9d704c05004ffbcda25516db22050fa0576c38a9aac5263f0f598b517a",
+  "producer_sha256": "9039327f257f44dff07b6b003aad40ddf193b5dc66740564e09edac88d1d45bf",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-07B-HARDENING-001",
-  "timestamp_utc": "2026-12-20T19:02:31.400337+00:00"
+  "step_id": "KUZAI-AGENTS-08A-PUBLIC-AUDIT-001",
+  "timestamp_utc": "2026-12-20T19:16:51.379002+00:00"
 }
