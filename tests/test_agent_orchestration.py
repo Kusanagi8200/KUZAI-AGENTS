@@ -24,6 +24,7 @@ class OrchestrationTests(unittest.TestCase):
         flags,stages=self.run_pipeline([("8",AUDIT),("107",MINI),("143",143)])
         self.assertEqual(flags,{"audit_pass":1,"mini_pass":1,"ci_pass":1,"handoff_pass":1,"fail_stage":0,"fail_kind":0})
         self.assertEqual([s[0] for s in stages],["KUZ-AUDIT","KUZ-MINI","KUZ-CI"])
+        self.assertEqual(stages[2][1],("add_numbers",))
         self.assertEqual(stages[2][-2:],("add_numbers",{"a":107,"b":36}))
 
     def test_first_gate_stops(self):
@@ -67,7 +68,7 @@ class OrchestrationTests(unittest.TestCase):
         calls=[]
         def stream(messages,tool_names):
             if messages[-1]["role"]=="tool":
-                content={("get_public_audit",):"8",("get_mini_kuzai_v86",):"107",("add_numbers","multiply_numbers"):"143"}[tuple(tool_names)]
+                content={("get_public_audit",):"8",("get_mini_kuzai_v86",):"107",("add_numbers",):"143"}[tuple(tool_names)]
                 return {"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":content}}]}
             tool=tool_names[0]
             args='{"a":107,"b":36}' if tool=="add_numbers" else "{}"
