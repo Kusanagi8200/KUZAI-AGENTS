@@ -10,7 +10,7 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ## **`Project status - 2026-12-20`**
 
-**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 isolated runtime under acceptance.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07A isolated systemd runtime accepted; STEP 07B recovery and maintenance under acceptance.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -123,6 +123,12 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - Systemd hardening, no GPU device access, loopback-only IP policy and capped CPU/RAM/task counts. Live validation includes a fixed local network canary and an unprivileged peer rejection test. The service idles until a root-only synthetic self-test is requested. No general shell, Git, file or arbitrary network tools are exposed.
 - The deployment does not modify llama.cpp. Existing prototype telemetry is preserved separately. The service database and root-side GOGIT publisher remain isolated; a separate future host sampler will provide continuous global GPU monitoring.
 
+## **`STEP 07B maintenance`**
+
+- [STEP 07A verified isolation and restart](reports/assistant-results/history/KUZAI-AGENTS-07A-RESTART-PERSISTENCE-002.json): private code and data, root-only control, non-root runtime, network canary and four persistent successful tasks passed.
+- Root-side maintenance tool supports verification, consistent SQLite backup with SHA-256, isolated restore verification, explicit allowlisted code updates and a synthetic abandoned-task recovery test. Unit changes require separate review. No automatic upgrades or restoration over the live database.
+- Concurrent synthetic clients are tested for serialized execution and complete per-task attribution. The recovery canary creates no LLM request; no real inference is intentionally interrupted.
+
 ## **`Native telemetry and PHP monitor`**
 
 Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
@@ -145,7 +151,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 04 | GOGIT and CPU CI foundation | Complete |
 | 05 | Qwen structured tool-calling tests and production profile | Complete |
 | 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Complete |
-| 07 | Unprivileged runtime, sandbox and security validation | Acceptance pending |
+| 07 | Unprivileged runtime, sandbox and security validation | 07A complete; 07B acceptance pending |
 | 08 | Extended CI and agent workflow integration | Planned |
 | 09 | Historical reporting and regression tests | Planned |
 | 10 | Native telemetry validation and read-only supervision API | Planned |
