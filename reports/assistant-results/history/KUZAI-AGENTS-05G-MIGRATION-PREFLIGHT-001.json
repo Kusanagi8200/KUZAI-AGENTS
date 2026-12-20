@@ -1,0 +1,33 @@
+{
+  "metrics": {
+    "API_PASS": 1,
+    "BINARY_FOUND": 1,
+    "BUILD_NUMBER": 0,
+    "CHAT_CONFIG_FOUND": 1,
+    "CHAT_OLD_MODEL_REFERENCE": 1,
+    "CONTEXT_CONFIGURED": 8192,
+    "CUDA_BACKEND_FOUND": 1,
+    "DISK_FREE_GIB": 835,
+    "EMBEDDINGS_ENABLED": 1,
+    "FLASH_FLAG_PRESENT": 0,
+    "GPU_FREE_MIB": 1105,
+    "GPU_LAYERS_CONFIGURED": 0,
+    "GPU_TOTAL_MIB": 8151,
+    "GPU_USED_MIB": 6602,
+    "HOST_PASS": 1,
+    "JINJA_FLAG_PRESENT": 0,
+    "KV_K_QUANTIZED": 0,
+    "KV_V_QUANTIZED": 0,
+    "MODEL_CONTEXT": 40960,
+    "PARALLEL_CONFIGURED": 0,
+    "PID_FOUND": 1,
+    "RAG_ACTIVE": 1,
+    "SERVICE_ACTIVE": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "08667834449563ab6f407b21d9f8c5f3bbf720b2622c44c65b93e0997f7503f4",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05G-MIGRATION-PREFLIGHT-001",
+  "timestamp_utc": "2026-12-20T16:32:18.855620+00:00"
+}
