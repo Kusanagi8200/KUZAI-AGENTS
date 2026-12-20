@@ -13,6 +13,15 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/migration_preflight.py": {
+        "HOST_PASS": 1, "SERVICE_ACTIVE": 1, "PID_FOUND": 1, "BINARY_FOUND": 1,
+        "BUILD_NUMBER": 999999, "CONTEXT_CONFIGURED": 1000000, "GPU_LAYERS_CONFIGURED": 1000000,
+        "PARALLEL_CONFIGURED": 1024, "FLASH_FLAG_PRESENT": 1, "KV_K_QUANTIZED": 1,
+        "KV_V_QUANTIZED": 1, "EMBEDDINGS_ENABLED": 1, "GPU_TOTAL_MIB": 1000000,
+        "GPU_USED_MIB": 1000000, "GPU_FREE_MIB": 1000000, "DISK_FREE_GIB": 1000000,
+        "API_PASS": 1, "MODEL_CONTEXT": 1000000, "RAG_ACTIVE": 1, "CHAT_CONFIG_FOUND": 1,
+        "CHAT_OLD_MODEL_REFERENCE": 1, "CUDA_BACKEND_FOUND": 1, "JINJA_FLAG_PRESENT": 1,
+    },
     "tools/public-audits/qwen_streaming.py": {
         "API_PASS": 1, "SSE_DONE": 1, "FIRST_FRAGMENT_AVAILABLE": 1,
         "FIRST_VISIBLE_AVAILABLE": 1, "FIRST_FRAGMENT_MS": 60000,
