@@ -1,28 +1,20 @@
 {
   "metrics": {
     "API_PASS": 1,
-    "CAPACITY_PASS": 1,
-    "COMPLETION_TOKENS": 8192,
-    "CONTEXT_NOT_TRUNCATED": 1,
-    "CONTEXT_PASS": 1,
-    "ELAPSED_MS": 276532,
-    "GPU_FREE_MIN_MIB": 1573,
-    "GPU_MARGIN_PASS": 1,
-    "GPU_SAMPLES": 272,
-    "HEALTH_AFTER_PASS": 1,
-    "LIMIT_STOP": 1,
-    "MODEL_PASS": 1,
-    "OUTPUT_REQUESTED": 8192,
-    "OUTPUT_TOKENS_SEC_X100": 2962,
-    "PROMPT_COUNT_PASS": 1,
-    "PROMPT_TOKENS": 22994,
-    "TOKENIZED_PROMPT": 22994,
-    "TOKENIZE_PASS": 1
+    "ARGUMENTS_PASS": 1,
+    "COMPLETION_TOKENS": 82,
+    "ELAPSED_MS": 3191,
+    "PROMPT_TOKENS": 1386,
+    "REPEAT_PASS": 1,
+    "TOOL_CALL_PASS": 1,
+    "TOOL_RESULT_PASS": 1,
+    "UNKNOWN_TOOL_REJECTED": 1,
+    "USAGE_AVAILABLE": 4
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "1e6ac439e4aa43691fc62199a039f9f329d6a8591e242fc85e83a59dad79820b",
+  "producer_sha256": "ca2125f6d26e6dd85a61a51f317349a9459a9ec4b505b08ff7f6a884d617c37c",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-05N-NATIVE-CAPACITY-001",
-  "timestamp_utc": "2026-12-20T18:23:17.944148+00:00"
+  "step_id": "KUZAI-AGENTS-05N-TOOLS-001",
+  "timestamp_utc": "2026-12-20T18:23:25.538397+00:00"
 }
