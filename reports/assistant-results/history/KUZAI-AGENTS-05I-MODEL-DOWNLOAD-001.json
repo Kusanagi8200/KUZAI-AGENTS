@@ -1,0 +1,12 @@
+{
+  "metrics": {
+    "MODEL_SHA256_PASS": 1,
+    "MODEL_SIZE_PASS": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "a194f6edfc3357deb5b27c58caa13017ce565a4edac197fb2ab8fc2466f27661",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05I-MODEL-DOWNLOAD-001",
+  "timestamp_utc": "2026-12-20T16:56:09.140593+00:00"
+}
