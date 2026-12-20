@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "API_PASS": 1,
+    "ARGUMENTS_PASS": 1,
+    "COMPLETION_TOKENS": 204,
+    "ELAPSED_MS": 6115,
+    "PROMPT_TOKENS": 1378,
+    "REPEAT_PASS": 1,
+    "TOOL_CALL_PASS": 1,
+    "TOOL_RESULT_PASS": 1,
+    "UNKNOWN_TOOL_REJECTED": 1,
+    "USAGE_AVAILABLE": 4
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "78f4c2b19f8bc8e2aa1417f94fa1100f677faf81bd59e3dc7c5ab52891a40b51",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-THINKING-TOOLS-001",
+  "timestamp_utc": "2026-12-20T17:46:23.803455+00:00"
+}

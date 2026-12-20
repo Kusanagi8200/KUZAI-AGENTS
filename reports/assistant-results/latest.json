@@ -1,22 +1,20 @@
 {
   "metrics": {
-    "ANSWER_PASS": 1,
     "API_PASS": 1,
-    "COMPLETION_TOKENS": 2131,
-    "ELAPSED_MS": 56480,
-    "FINISH_STOP": 1,
-    "PROMPT_TOKENS": 50,
-    "REASONING_PRESENT": 1,
-    "REASONING_TOKENS": 2126,
-    "REASONING_TOKENS_AVAILABLE": 1,
-    "THINKING_ENABLED": 1,
-    "VISIBLE_TOKENS": 2,
-    "VISIBLE_TOKENS_AVAILABLE": 1
+    "ARGUMENTS_PASS": 1,
+    "COMPLETION_TOKENS": 204,
+    "ELAPSED_MS": 6115,
+    "PROMPT_TOKENS": 1378,
+    "REPEAT_PASS": 1,
+    "TOOL_CALL_PASS": 1,
+    "TOOL_RESULT_PASS": 1,
+    "UNKNOWN_TOOL_REJECTED": 1,
+    "USAGE_AVAILABLE": 4
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "16c45f3313dc0bc727efb3aa6fa508ca096bf428d5aff2f0042c18693dc04f7e",
+  "producer_sha256": "78f4c2b19f8bc8e2aa1417f94fa1100f677faf81bd59e3dc7c5ab52891a40b51",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-05M-QWEN35-THINKING8192-001",
-  "timestamp_utc": "2026-12-20T17:46:13.172326+00:00"
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-THINKING-TOOLS-001",
+  "timestamp_utc": "2026-12-20T17:46:23.803455+00:00"
 }
