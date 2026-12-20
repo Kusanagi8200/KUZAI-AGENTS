@@ -10,7 +10,7 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ## **`Project status - 2026-12-20`**
 
-**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A public-report reader and STEP 08B regression accepted. STEP 08C Mini-Kuzai V86 read-only integration accepted. STEP 09A bounded orchestration under acceptance.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A public-report reader and STEP 08B regression accepted. STEP 08C Mini-Kuzai V86 read-only integration accepted. STEP 09A bounded orchestration accepted twice. STEP 09B monitor technically accepted.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -20,7 +20,7 @@ KUZAI-AGENTS is an independent research and development project for controlled l
 - Qwen: Qwen3.5-9B Q4_K_M, API model ID `qwen3.5-9b-q4km`; systemd loopback API, 32768-token context, Q8 KV cache.
 - GitHub Actions: CPU-based automated tests and technical checks.
 - GOGIT: independent, allowlisted public audit reporting, with verified backups and Git publication.
-- Prototype: SQLite task state, structured synthetic tool contracts; isolated unprivileged agent runtime and human approval gates remain planned.
+- Prototype: SQLite task state, structured synthetic tool contracts; isolated unprivileged agent runtime is deployed; further human approval gates remain planned.
 
 No paid AI subscription is required. The initial prototype only executes two pure arithmetic tools; deployment and real repository tools remain gated.
 
@@ -137,7 +137,7 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 
 ## **`Native telemetry and PHP monitor`**
 
-Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
+Telemetry is a core engine requirement, not a later UI dependency. The deployed PHP monitor extends the existing KUZAI-MONITOR dashboard.
 
 - Correlate agent, task, session, request and tool-call IDs. Record input, output and total tokens, generation and prompt-processing throughput, TTFT, latency, context usage and errors when supported by the backend.
 - Distinguish global llama.cpp counters from per-request and per-agent measurements. Validate concurrent attribution and mark unavailable measurements explicitly.
@@ -158,12 +158,11 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 05 | Qwen structured tool-calling tests and production profile | Complete |
 | 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Complete |
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
-| 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted; 09A orchestration pending |
-| 09 | Historical reporting and regression tests | Planned |
-| 10 | Native telemetry validation and read-only supervision API | Planned |
-| 11 | PHP KUZAI-AGENTS MONITOR installation | Planned |
-| 12 | Live dashboards, token analytics and monitoring load tests | Planned |
-| 13 | Controlled Mini-Kuzai integration | Planned |
+| 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
+| 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
+| 10 | Extended read-only agent tools | Planned |
+| 11 | Controlled Mini-Kuzai integration | Planned |
+| 12 | Global qualification and monitoring load tests | Planned |
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
 
@@ -213,5 +212,12 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - Each stage must call its approved tool exactly once and return the validated result. The first live attempt stopped at KUZ-MINI; two tools and four requests completed, but the paired text response was not accepted. The initial report does not determine the exact reason. The corrected workflow reads the actual structured tool payload, verifies it against the fixed snapshot, checks the agent's single integer response, and hands the two verified counts to KUZ-CI for a read-only total.
 - Stop on failure; no arbitrary task, shell, Git write, CI dispatch, training or BLIND access. Historical data only. Business-level acceptance is recorded in GOGIT; SQLite task status remains engine-level execution status.
 - [First attempt (failed acceptance)](reports/assistant-results/history/KUZAI-AGENTS-09A-ORCHESTRATION-001.json) remains immutable. Corrected audit uses a new producer and new step IDs. Numerical diagnosis: FAIL_STAGE 0/1/2/3 (none/AUDIT/MINI/CI), FAIL_KIND 0/1/2/3/4 (none/execution/format/value/tool contract). CPU tests and live FHC2 acceptance required.
+
+## **`STEP 09B acceptance`**
+
+- [Live monitor qualification](reports/assistant-results/history/KUZAI-AGENTS-09B-MONITOR-FINAL-001.json): 11/11 checks passed.
+- Dedicated five-second systemd timer exports bounded read-only SQLite metadata to a private snapshot readable by Apache. Apache cannot write the snapshot directory or read the database.
+- PHP/JavaScript dashboard extends the existing monitor at `/var/www/html/KUZAI-MONITOR`. Global GPU metrics are not per-agent measurements.
+- Visual refinements on FHC2 require source reconciliation before claiming reproducible installation. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
