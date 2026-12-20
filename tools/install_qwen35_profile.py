@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[1]
 SERVICE = "llama-server-a.service"
 UNIT = Path("/etc/systemd/system") / SERVICE
 DROP_DIR = UNIT.with_name(SERVICE + ".d")
-DROP = DROP_DIR / "99-kuzai-agents-qwen35.conf"
+DROP = DROP_DIR / "zz-kuzai-agents-qwen35.conf"
 MODEL = Path("/opt/llm/models/Qwen3.5-9B-Q4_K_M.gguf")
 DIGEST = "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13"
 ALIAS = "qwen3.5-9b-q4km"
@@ -46,6 +46,43 @@ def installed_args(binary, context):
             "--n-gpu-layers", "99", "--parallel", "1", "--flash-attn", "on",
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--jinja"]
 
+def snapshot_dropins(directory, target, loaded):
+    """Only accept local, ordinary files; do not overwrite existing overrides."""
+    require(not directory.is_symlink() and (not directory.exists() or directory.is_dir()), "DROPIN_DIR_INVALID")
+    require(not target.exists() and not target.is_symlink(), "TARGET_DROPIN_EXISTS")
+    paths = sorted(directory.iterdir()) if directory.exists() else []
+    require(all(p.is_file() and not p.is_symlink()
+                and re.fullmatch(r"[A-Za-z0-9_.-]+", p.name) for p in paths), "DROPIN_FILE_REVIEW")
+    active = {str(p) for p in paths if p.suffix == ".conf"}
+    require(set(loaded.split()) == active, "DROPIN_PATHS_REVIEW")
+    require(all(p.name < target.name for p in paths if p.suffix == ".conf"), "DROPIN_PRIORITY_REVIEW")
+    return {p: sha(p) for p in paths}
+
+def same_dropins(snapshot):
+    return all(p.is_file() and not p.is_symlink() and sha(p) == digest
+               for p, digest in snapshot.items())
+
+def trial_matches(args):
+    expected = installed_args(args[0], 65536)
+    # Accept a different ordering of the same known flags, never unknown flags.
+    def parse(values):
+        flags = {}
+        i = 1
+        while i < len(values):
+            k = values[i]
+            if k in flags or not k.startswith("--"):
+                return None
+            if k == "--jinja":
+                flags[k] = True
+                i += 1
+            elif i+1 < len(values) and not values[i+1].startswith("--"):
+                flags[k] = values[i+1]
+                i += 2
+            else:
+                return None
+        return flags
+    return parse(args) == parse(expected)
+
 def ready():
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     def get(path):
@@ -72,7 +109,7 @@ def main():
     require(not run("git", "-C", str(REPO), "status", "--porcelain", "--untracked-files=all"), "DIRTY_REPO")
     require(prop("ActiveState") == "inactive" and prop("UnitFileState") == "enabled", "OLD_SERVICE_STATE_CHANGED")
     require(prop("FragmentPath") == str(UNIT) and UNIT.is_file() and not UNIT.is_symlink(), "UNIT_PATH_CHANGED")
-    require(not prop("DropInPaths") and not DROP_DIR.exists() and not DROP_DIR.is_symlink(), "EXISTING_DROPINS_REVIEW")
+    snapshot = snapshot_dropins(DROP_DIR, DROP, prop("DropInPaths"))
     require(prop("Type") in ("simple", "exec"), "UNIT_TYPE_REVIEW")
     require(MODEL.is_file() and not MODEL.is_symlink() and MODEL.stat().st_size == 5627044256
             and sha(MODEL) == DIGEST, "MODEL_INTEGRITY_FAILED")
@@ -90,12 +127,12 @@ def main():
     binary = Path(f"/proc/{pid}/exe").resolve(strict=True)
     require(binary.is_file() and os.access(binary, os.X_OK), "BINARY_NOT_EXECUTABLE")
     require(re.fullmatch(r"/[A-Za-z0-9_./-]+", str(binary)), "BINARY_PATH_REVIEW")
-    expected = installed_args(args[0], 65536)
-    require(args == expected, "FOREGROUND_PROFILE_CHANGED")
+    require(trial_matches(args), "FOREGROUND_PROFILE_CHANGED")
     require(Path(args[0]).resolve(strict=True) == binary, "BINARY_IDENTITY_FAILED")
     pidfd = os.pidfd_open(pid)
     backup = None
-    created = False
+    directory_created = False
+    file_created = False
     interrupted = False
     try:
         # Keep the original unit and effective contents outside Git, root only.
@@ -106,19 +143,39 @@ def main():
         require(sha(UNIT) == sha(backup / "service.conf"), "BACKUP_UNIT_MISMATCH")
         (backup / "effective-unit.txt").write_text(run("systemctl", "cat", SERVICE) + "\n")
         (backup / "foreground-argv.json").write_text(json.dumps(args) + "\n")
-        files = sorted(backup.iterdir())
-        manifest = "".join(f"{sha(p)}  {p.name}\n" for p in files)
+        (backup / "dropins").mkdir()
+        for p, digest in snapshot.items():
+            copy = backup / "dropins" / p.name
+            shutil.copy2(p, copy)
+            require(sha(copy) == digest, "BACKUP_DROPIN_MISMATCH")
+        require(same_dropins(snapshot), "DROPINS_CHANGED_DURING_BACKUP")
+        files = sorted(p for p in backup.rglob("*") if p.is_file())
+        manifest = "".join(f"{sha(p)}  {p.relative_to(backup)}\n" for p in files)
         (backup / "SHA256SUMS").write_text(manifest)
         subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=backup, check=True, stdout=subprocess.DEVNULL)
         print("BACKUP_STATUS=PASS", flush=True)
         print(f"BACKUP_PATH={backup}", flush=True)
-        DROP_DIR.mkdir(mode=0o755)
-        created = True
+        require(snapshot_dropins(DROP_DIR, DROP, prop("DropInPaths")) == snapshot, "DROPINS_CHANGED")
+        if not DROP_DIR.exists():
+            DROP_DIR.mkdir(mode=0o755)
+            directory_created = True
+        new_args = installed_args(binary, 32768)
+        # Preserve metrics even if an earlier ExecStart enabled it explicitly.
+        help_text = run(str(binary), "--help", timeout=30)
+        require(re.search(r"(?m)(?:^|\s)--metrics(?:\s|,|$)", help_text), "METRICS_OPTION_MISSING")
+        new_args.append("--metrics")
         with DROP.open("x") as f:
-            f.write("[Service]\nExecStart=\nExecStart=" + " ".join(installed_args(binary, 32768)) + "\n")
+            file_created = True
+            f.write("[Service]\nExecStart=\nExecStart=" + " ".join(new_args) + "\n")
         subprocess.run(["systemd-analyze", "verify", str(UNIT)], check=True, timeout=30)
         run("systemctl", "daemon-reload")
-        require(str(DROP) in prop("DropInPaths"), "DROPIN_NOT_LOADED")
+        effective_paths = prop("DropInPaths").split()
+        require(effective_paths and effective_paths[-1] == str(DROP), "DROPIN_NOT_EFFECTIVE_LAST")
+        require(set(effective_paths) == {str(p) for p in snapshot if p.suffix == ".conf"} | {str(DROP)}, "DROPIN_SET_CHANGED")
+        effective_exec = prop("ExecStart")
+        expected_exec = "argv[]=" + " ".join(new_args) + " ;"
+        require(effective_exec.count("argv[]=") == 1 and expected_exec in effective_exec, "EXECSTART_NOT_EFFECTIVE")
+        require(same_dropins(snapshot), "EXISTING_DROPIN_INTEGRITY_FAILED")
         require(prop("ActiveState") == "inactive", "OLD_SERVICE_STATE_CHANGED")
         require(argv(pid) == args, "FOREGROUND_CHANGED")
         interrupted = True
@@ -129,7 +186,11 @@ def main():
         run("systemctl", "start", SERVICE, timeout=180)
         ready()
         newpid = int(prop("MainPID"))
-        require(argv(newpid) == installed_args(binary, 32768), "NEW_PROCESS_PROFILE_MISMATCH")
+        require(argv(newpid) == new_args, "NEW_PROCESS_PROFILE_MISMATCH")
+        require(same_dropins(snapshot), "EXISTING_DROPIN_INTEGRITY_FAILED")
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
+                "http://127.0.0.1:8080/metrics", timeout=5) as response:
+            require(response.status == 200 and bool(response.read(4096)), "METRICS_ENDPOINT_FAILED")
         require(prop("UnitFileState") == "enabled", "BOOT_ENABLEMENT_CHANGED")
     except BaseException:
         print("SWITCH_STATUS=FAIL", flush=True)
@@ -137,10 +198,13 @@ def main():
         try:
             if interrupted:
                 run("systemctl", "stop", SERVICE, timeout=90)
-            if created:
-                DROP.unlink(missing_ok=True)
+            if file_created:
+                DROP.unlink()
+            if directory_created:
                 DROP_DIR.rmdir()
+            if file_created or directory_created:
                 run("systemctl", "daemon-reload")
+            require(same_dropins(snapshot), "EXISTING_DROPIN_INTEGRITY_FAILED")
             if interrupted:
                 poll = select.poll()
                 poll.register(pidfd, select.POLLIN)
@@ -160,6 +224,8 @@ def main():
     print("SYSTEMD_ENABLED=1")
     print("CONTEXT_TOKENS=32768")
     print("KV_Q8=1")
+    print("EXISTING_DROPINS_PRESERVED=1")
+    print("METRICS_ENDPOINT_PASS=1")
     print("NEXT_ACTION=PRODUCTION_GOGIT_ACCEPTANCE")
 
 if __name__ == "__main__":
