@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'config/scientific_history_registry.json'
+      - 'core/agent_engine.py'
+      - 'tests/test_scientific_runtime.py'
       - 'tools/scientific_projection.py'
       - 'tools/export_scientific_history.py'
       - 'tests/test_scientific_export.py'
@@ -19,13 +21,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify fixed public Git blobs without executing source
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
-          import base64, hashlib, json, urllib.request
+          import base64, hashlib, json, os, urllib.request
+          from functools import lru_cache
           from tools.scientific_projection import REGISTRY, project, blob
+          @lru_cache(maxsize=9)
           def get(sha):
               url="https://api.github.com/repos/Kusanagi8200/Mini-Kuzai/git/blobs/"+sha
-              with urllib.request.urlopen(url,timeout=20) as r:
+              req=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+              with urllib.request.urlopen(req,timeout=20) as r:
                   d=json.loads(r.read(300000))
               raw=base64.b64decode(d["content"])
               assert blob(raw)==sha
@@ -71,5 +78,8 @@ jobs:
               assert publish(data,dest)=="UNCHANGED"
               assert json.loads(dest.read_bytes())==data
               assert len(data["reports"])==5
+              from core.agent_engine import SCIENCE_SHA256
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==SCIENCE_SHA256
+              print("RUNTIME_DIGEST=PASS")
               print("REAL_EXPORT=PASS")
           PY
