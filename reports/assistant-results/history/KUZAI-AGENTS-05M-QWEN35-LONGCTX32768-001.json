@@ -1,0 +1,24 @@
+{
+  "metrics": {
+    "API_PASS": 1,
+    "COMPLETION_TOKENS": 21,
+    "CONTEXT_PASS": 1,
+    "ELAPSED_MS": 26585,
+    "END_PASS": 1,
+    "FINISH_STOP": 1,
+    "GPU_FREE_MIN_MIB": 995,
+    "GPU_SAMPLES": 27,
+    "MIDDLE_PASS": 1,
+    "PROMPT_TOKENS": 32779,
+    "RETRIEVAL_PASS": 1,
+    "START_PASS": 1,
+    "TARGET_TOKENS": 32768,
+    "TOKENIZE_PASS": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "8a43f021b6cdbe83902ae53f6f22f491602b914f56336cebe417bcf09e8aeffe",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-LONGCTX32768-001",
+  "timestamp_utc": "2026-12-20T17:23:10.222030+00:00"
+}
