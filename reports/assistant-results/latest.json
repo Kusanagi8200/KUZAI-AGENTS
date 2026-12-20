@@ -1,22 +1,20 @@
 {
   "metrics": {
     "API_PASS": 1,
-    "COMPLETION_TOKENS": 15,
-    "ELAPSED_MS": 430,
-    "FINISH_LENGTH": 0,
-    "GENERATION_PASS": 1,
-    "GPU_FREE_MIB": 1125,
-    "GPU_TOTAL_MIB": 8151,
-    "GPU_USED_MIB": 6582,
-    "MODEL_PASS": 1,
-    "OUTPUT_TOKENS_PER_SEC_X100": 3488,
-    "PROMPT_TOKENS": 22,
-    "USAGE_AVAILABLE": 1
+    "ARGUMENTS_PASS": 1,
+    "COMPLETION_TOKENS": 82,
+    "ELAPSED_MS": 2766,
+    "PROMPT_TOKENS": 1386,
+    "REPEAT_PASS": 1,
+    "TOOL_CALL_PASS": 1,
+    "TOOL_RESULT_PASS": 1,
+    "UNKNOWN_TOOL_REJECTED": 1,
+    "USAGE_AVAILABLE": 4
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "cd6d0baaa364732f931b0c0c5cc1e9dda028b30b14f87035f3c66cc6bc6a0e20",
+  "producer_sha256": "ca2125f6d26e6dd85a61a51f317349a9459a9ec4b505b08ff7f6a884d617c37c",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-05L-QWEN35-CTX65536-Q8KV-001",
-  "timestamp_utc": "2026-12-20T17:07:30.573455+00:00"
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-TOOL-CALLING-001",
+  "timestamp_utc": "2026-12-20T17:10:54.156977+00:00"
 }
