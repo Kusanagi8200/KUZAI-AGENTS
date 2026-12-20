@@ -161,7 +161,8 @@ def main():
             directory_created = True
         new_args = installed_args(binary, 32768)
         # Preserve metrics even if an earlier ExecStart enabled it explicitly.
-        help_text = run(str(binary), "--help", timeout=30)
+        help_text = subprocess.run([str(binary), "--help"], stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True, timeout=30, check=True).stdout
         require(re.search(r"(?m)(?:^|\s)--metrics(?:\s|,|$)", help_text), "METRICS_OPTION_MISSING")
         new_args.append("--metrics")
         with DROP.open("x") as f:
