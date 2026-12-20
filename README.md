@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A inventory and policy under qualification |
+| 10 | Extended read-only agent tools | 10A accepted; 10B under qualification |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -224,6 +224,6 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 - [Tool registry and security policy](docs/STEP-10A-TOOLS.md).
 - [09B final GOGIT](reports/assistant-results/history/KUZAI-AGENTS-09B-MONITOR-FINAL-002.json): 11/11 technical checks passed. [Mini-Kuzai documentation PR #51](https://github.com/Kusanagi8200/Mini-Kuzai/pull/51) merged after CPU documentation validation.
-- STEP 10B will use trusted local public-report projections; no direct agent GitHub credentials or V87 start.
+- STEP 10B uses a pinned historical monitor report projection and a dedicated KUZ-AUDIT profile. Root-only export and control command are under CPU qualification; no direct agent GitHub credentials or V87 start. Monitor tool-name allowlist update and live qualification remain pending.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
