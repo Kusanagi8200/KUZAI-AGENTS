@@ -1,6 +1,6 @@
 # KUZAI-AGENTS
 
-Local AI Agent Orchestration Framework — Open source · Self-hosted · Python · llama.cpp · Qwen
+Local AI Agent Orchestration Framework - Open source · Self-hosted · Python · llama.cpp · Qwen
 
 **BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
 
@@ -8,9 +8,9 @@ Local AI Agent Orchestration Framework — Open source · Self-hosted · Python 
 
 ---
 
-## Project status — 2026-12-20
+## Project status - 2026-12-20
 
-**Foundation operational — STEP 04 complete. Next: STEP 05, local model tool-calling evaluation.**
+**Foundation operational - STEP 04 complete. Next: STEP 05, local model tool-calling evaluation.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -116,6 +116,13 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 | 10 | Controlled Mini-Kuzai integration | Planned |
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
+
+## Documentation conventions
+
+- Use only the ASCII hyphen-minus (`-`, U+002D) for prose dashes. Do not use Unicode em or en dashes.
+- Apply this rule to README files, technical documentation and future editorial publications.
+- Preserve immutable historical reports and source data.
+- Use THE KUZ NETWORK signature and project-specific flat-square badges in README files.
 
 ## Security and operating constraints
 
