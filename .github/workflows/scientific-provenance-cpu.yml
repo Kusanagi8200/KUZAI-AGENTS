@@ -4,6 +4,8 @@ on:
     paths:
       - 'config/scientific_history_registry.json'
       - 'tools/scientific_projection.py'
+      - 'tools/export_scientific_history.py'
+      - 'tests/test_scientific_export.py'
       - 'tests/test_scientific_projection.py'
       - '.github/workflows/scientific-provenance-cpu.yml'
 permissions:
@@ -59,4 +61,15 @@ jobs:
           assert final["metrics"]["V86_PEAK_MEMORY_OBSERVATION_AVAILABLE"]==0
           assert final["metrics"]["V86_TELEMETRY_RESERVE_ACCEPTED"]==1
           print("PROVENANCE_LINKS=PASS")
+          from tools.export_scientific_history import build, publish
+          import tempfile
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as tmp:
+              dest=Path(tmp)/"snapshot.json"
+              data=build(get)
+              assert publish(data,dest)=="PASS"
+              assert publish(data,dest)=="UNCHANGED"
+              assert json.loads(dest.read_bytes())==data
+              assert len(data["reports"])==5
+              print("REAL_EXPORT=PASS")
           PY
