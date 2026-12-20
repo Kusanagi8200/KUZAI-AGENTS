@@ -1,5 +1,6 @@
 """Nonprivileged synthetic runtime; root-only local administrative control."""
 import json
+import re
 import os
 import signal
 import socket
@@ -106,32 +107,66 @@ def mini_audit():
         all_tools=count("SELECT count(*) FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE batch_id=?")
     return {"accepted":1,"answer_pass":answer_ok,"requests":requests,"tools":tools,"all_tools":all_tools,"batch_id":batch}
 
+class StageFailure(ValueError):
+    """Bounded numerical diagnostic; no generated text in reports."""
+    def __init__(self,kind):
+        super().__init__("Workflow stage failed")
+        self.kind=kind
+
+def verify_integer(answer,expected):
+    if not isinstance(answer,str) or not re.fullmatch(r"[0-9]{1,10}",answer.strip()):
+        raise StageFailure(2)  # response format
+    if int(answer)!=expected:
+        raise StageFailure(3)  # response value
+
+def verify_payload(payload,expected):
+    # JSON serialization preserves type distinctions, including boolean vs integer.
+    if type(payload) is not type(expected) or json.dumps(payload,sort_keys=True)!=json.dumps(expected,sort_keys=True):
+        raise StageFailure(3)
+
 def pipeline_steps(run_stage,audit,mini):
-    """Fixed fail-closed workflow. Validated numeric handoff only."""
-    flags={"audit_pass":0,"mini_pass":0,"ci_pass":0,"handoff_pass":0}
+    """Fixed fail-closed workflow; tool data, never generated text, is the handoff."""
+    flags={"audit_pass":0,"mini_pass":0,"ci_pass":0,"handoff_pass":0,"fail_stage":0,"fail_kind":0}
+    stage=1
     try:
-        answer=run_stage("KUZ-AUDIT",AUDIT_TOOLS,
-            "Call get_public_audit exactly once with empty arguments. Reply only with the integer PERSISTED_SUCCESS_TASKS from the tool result.",
-            "Read the historical runtime audit successful-task count.", "get_public_audit",{})
-        if answer!=str(audit["PERSISTED_SUCCESS_TASKS"]):
-            return flags
+        answer,payload=run_stage("KUZ-AUDIT",AUDIT_TOOLS,
+            "Call get_public_audit exactly once with empty arguments. Read the PERSISTED_SUCCESS_TASKS field. Reply only with that integer from the tool result.",
+            "How many successful tasks were persisted in the approved historical runtime audit?", "get_public_audit",{})
+        verify_payload(payload,audit)
+        verify_integer(answer,payload["PERSISTED_SUCCESS_TASKS"])
         flags["audit_pass"]=1
-        answer=run_stage("KUZ-MINI",MINI_TOOLS,
-            "Call get_mini_kuzai_v86 exactly once with empty arguments. Reply only with TRAIN_RECORDS followed by a comma and VALIDATION_RECORDS, no spaces or other text.",
-            "Read both record counts in the historical V86 controlled report.", "get_mini_kuzai_v86",{})
-        if answer!=str(mini["TRAIN_RECORDS"])+","+str(mini["VALIDATION_RECORDS"]):
-            return flags
+        stage=2
+        answer,payload=run_stage("KUZ-MINI",MINI_TOOLS,
+            "Call get_mini_kuzai_v86 exactly once with empty arguments. Read the TRAIN_RECORDS field. Reply only with that integer from the tool result.",
+            "How many TRAIN records are in the approved historical Mini-Kuzai V86 controlled scientific report?", "get_mini_kuzai_v86",{})
+        verify_payload(payload,mini)
+        verify_integer(answer,payload["TRAIN_RECORDS"])
         flags["mini_pass"]=1
-        train,validation=map(int,answer.split(","))
+        train,validation=payload["TRAIN_RECORDS"],payload["VALIDATION_RECORDS"]
+        if any(type(n) is not int or not 1<=n<=1_000_000 for n in (train,validation)):
+            raise StageFailure(3)
         flags["handoff_pass"]=1
-        answer=run_stage("KUZ-CI",TOOL_NAMES,
+        stage=3
+        answer,payload=run_stage("KUZ-CI",TOOL_NAMES,
             "Call add_numbers exactly once with the supplied a and b. Reply only with the resulting integer.",
             f"Compute the total controlled records using a={train} and b={validation}.",
             "add_numbers",{"a":train,"b":validation})
-        flags["ci_pass"]=int(answer==str(train+validation))
+        verify_payload(payload,train+validation)
+        verify_integer(answer,payload)
+        flags["ci_pass"]=1
+    except StageFailure as exc:
+        flags.update(fail_stage=stage,fail_kind=exc.kind)
     except (OSError,ValueError,TypeError,KeyError,IndexError):
-        pass
+        flags.update(fail_stage=stage,fail_kind=1)  # execution
     return flags
+
+def workflow_tool_payload(messages):
+    if not messages or messages[-1].get("role")!="tool":
+        raise StageFailure(4)
+    try:
+        return json.loads(messages[-1]["content"],object_pairs_hook=unique_object)
+    except (ValueError,TypeError,KeyError):
+        raise StageFailure(4) from None
 
 def orchestrate():
     batch=uid()
@@ -140,26 +175,34 @@ def orchestrate():
     with Telemetry(DB) as t:
         def run_stage(agent,profile,instruction,prompt,tool,args):
             calls=0
+            payloads=[]
             def transport(messages):
                 nonlocal calls
+                if messages[-1].get("role")=="tool":
+                    if calls!=1 or payloads:
+                        raise StageFailure(4)
+                    payloads.append(workflow_tool_payload(messages))
                 result=stream_request(messages,tool_names=profile)
                 raw_calls=result["choices"][0]["message"].get("tool_calls") or []
                 if raw_calls:
                     if calls!=0 or len(raw_calls)!=1:
-                        raise ValueError("Unexpected workflow tool count")
-                    fn=raw_calls[0]["function"]
-                    decoded=json.loads(fn["arguments"],object_pairs_hook=unique_object)
-                    if fn["name"]!=tool or decoded!=args or any(type(v) is not int for v in decoded.values()):
-                        raise ValueError("Unexpected workflow tool or arguments")
+                        raise StageFailure(4)
+                    try:
+                        fn=raw_calls[0]["function"]
+                        decoded=json.loads(fn["arguments"],object_pairs_hook=unique_object)
+                        if fn["name"]!=tool or type(decoded) is not dict or decoded!=args or any(type(v) is not int for v in decoded.values()):
+                            raise StageFailure(4)
+                    except (ValueError,TypeError,KeyError,IndexError):
+                        raise StageFailure(4) from None
                     calls+=1
                 return result
             transport.transport_kind="sse"
             answer=AgentEngine(t,transport,batch_id=batch,allowed_tools=profile).run(agent,instruction,prompt)
             events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=? AND t.agent_id=?",(batch,agent)).fetchall()
             requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=? AND agent_id=?",(batch,agent)).fetchone()[0]
-            if calls!=1 or events!=[(tool,"accepted")] or requests!=2:
-                raise ValueError("Workflow stage telemetry mismatch")
-            return answer
+            if calls!=1 or len(payloads)!=1 or events!=[(tool,"accepted")] or requests!=2:
+                raise StageFailure(4)
+            return answer,payloads[0]
         flags=pipeline_steps(run_stage,audit,mini)
     return {"accepted":1,"batch_id":batch,**flags}
 
