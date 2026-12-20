@@ -13,6 +13,12 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/qwen35_benchmark.py": {
+        "API_PASS": 1, "MODEL_PASS": 1, "GENERATION_PASS": 1, "USAGE_AVAILABLE": 1,
+        "PROMPT_TOKENS": 100000, "COMPLETION_TOKENS": 512, "ELAPSED_MS": 60000,
+        "OUTPUT_TOKENS_PER_SEC_X100": 10000000, "GPU_TOTAL_MIB": 1000000,
+        "GPU_USED_MIB": 1000000, "GPU_FREE_MIB": 1000000, "FINISH_LENGTH": 1,
+    },
     "tools/public-audits/model_integrity.py": {"MODEL_SIZE_PASS": 1, "MODEL_SHA256_PASS": 1},
     "tools/public-audits/engine_version.py": {
         "BUILD_NUMBER": 999999, "COMMIT_AVAILABLE": 1, "COMMIT_HEX_HIGH": 65535,
