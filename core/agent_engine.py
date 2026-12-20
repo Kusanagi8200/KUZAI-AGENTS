@@ -1,0 +1,148 @@
+"""Bounded local agent loop. Only two pure synthetic tools, no shell or file tools."""
+import json
+import math
+import time
+import urllib.request
+from core.agent_telemetry import now_ms, uid
+
+MODEL = "qwen3.5-9b-q4km"
+URL = "http://127.0.0.1:8080/v1/chat/completions"
+MAX_TURNS = 4
+MAX_OUTPUT = 512
+MAX_RESPONSE = 1_048_576
+MAX_INTEGER = 1_000_000
+TOOL_NAMES = ("add_numbers", "multiply_numbers")
+
+def tool_schema(name):
+    return {"type":"function", "function":{
+        "name":name, "description": "Add two integers" if name == "add_numbers" else "Multiply two integers",
+        "parameters":{"type":"object", "properties":{k:{"type":"integer","minimum":-MAX_INTEGER,"maximum":MAX_INTEGER} for k in ("a","b")},
+                      "required":["a","b"],"additionalProperties":False}}}
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        result[key] = value
+    return result
+
+def dispatch(name, raw):
+    if name not in TOOL_NAMES or not isinstance(raw, str) or len(raw) > 1024:
+        raise ValueError("Tool rejected")
+    args = json.loads(raw, object_pairs_hook=unique_object)
+    if type(args) is not dict or set(args) != {"a","b"}:
+        raise ValueError("Arguments rejected")
+    if any(type(v) is not int or abs(v) > MAX_INTEGER for v in args.values()):
+        raise ValueError("Arguments rejected")
+    a,b = args["a"],args["b"]
+    return a+b if name == "add_numbers" else a*b
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+def request(messages):
+    data = json.dumps({"model":MODEL, "messages":messages,
+        "tools":[tool_schema(n) for n in TOOL_NAMES], "temperature":0, "max_tokens":MAX_OUTPUT,
+        "chat_template_kwargs":{"enable_thinking":False}, "stream":False}).encode()
+    req = urllib.request.Request(URL,data=data,headers={"Content-Type":"application/json"})
+    with urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect()).open(req, timeout=15) as response:
+        raw = response.read(MAX_RESPONSE+1)
+    if len(raw) > MAX_RESPONSE:
+        raise ValueError("Response too large")
+    return json.loads(raw, object_pairs_hook=unique_object)
+
+def usage_from(result):
+    usage = result.get("usage")
+    if not isinstance(usage,dict):
+        return None
+    p,c = usage.get("prompt_tokens"),usage.get("completion_tokens")
+    if type(p) is not int or type(c) is not int or not (0 <= p <= 32768 and 0 <= c <= MAX_OUTPUT and p+c <= 32768):
+        return None
+    total=usage.get("total_tokens",p+c)
+    return (p,c,total) if type(total) is int and total == p+c else None
+
+def timing_from(result):
+    timing = result.get("timings")
+    if not isinstance(timing,dict):
+        return None
+    def rate(k):
+        v=timing.get(k)
+        return float(v) if type(v) in (float,int) and 0 <= v <= 1_000_000 and math.isfinite(v) else None
+    return (rate("prompt_per_second"),rate("predicted_per_second"))
+
+class AgentEngine:
+    def __init__(self, telemetry, transport=request):
+        self.telemetry = telemetry
+        self.transport = transport
+
+    def run(self, agent_id, instruction, prompt):
+        if any(not isinstance(s,str) or not s or len(s)>4096 for s in (instruction,prompt)):
+            raise ValueError("Prompt bound exceeded")
+        task = self.telemetry.start_task(agent_id)
+        success = False
+        messages = [{"role":"system","content":instruction},{"role":"user","content":prompt}]
+        seen = set()
+        try:
+            for turn in range(1,MAX_TURNS+1):
+                rid = uid()
+                started, tick, cpu = now_ms(),time.monotonic_ns(),time.process_time_ns()
+                result = None
+                ok = False
+                finish = None
+                try:
+                    result = self.transport(messages)
+                    choices = result["choices"]
+                    if not isinstance(choices,list) or len(choices)!=1:
+                        raise ValueError("Invalid response")
+                    choice = choices[0]
+                    msg = choice["message"]
+                    if not isinstance(msg,dict) or msg.get("role") != "assistant":
+                        raise ValueError("Invalid assistant response")
+                    finish = choice.get("finish_reason")
+                    content = msg.get("content") or ""
+                    calls = msg.get("tool_calls") or []
+                    if not isinstance(content,str) or len(content)>65536 or not isinstance(calls,list):
+                        raise ValueError("Invalid message")
+                    if (calls and finish != "tool_calls") or (not calls and finish != "stop"):
+                        raise ValueError("Invalid finish")
+                    ok = True
+                finally:
+                    self.telemetry.record_request(rid,task,turn,started,
+                        max(0,(time.monotonic_ns()-tick)//1_000_000),
+                        max(0,(time.process_time_ns()-cpu)//1_000_000),ok,
+                        usage_from(result) if isinstance(result,dict) else None,
+                        timing_from(result) if isinstance(result,dict) else None,finish)
+                if not calls:
+                    if not content.strip():
+                        raise ValueError("Empty final response")
+                    success = True
+                    return content.strip()
+                if turn == MAX_TURNS or len(calls)!=1:
+                    raise ValueError("Tool turn limit or multiple calls")
+                call = calls[0]
+                name = "UNKNOWN"
+                accepted = False
+                start_tool, tick_tool = now_ms(),time.monotonic_ns()
+                try:
+                    if not isinstance(call,dict) or call.get("type")!="function":
+                        raise ValueError("Invalid tool call")
+                    call_id = call.get("id")
+                    if not isinstance(call_id,str) or not 1<=len(call_id)<=128 or call_id in seen:
+                        raise ValueError("Invalid or repeated call ID")
+                    fn=call["function"]
+                    name=fn["name"]
+                    raw=fn["arguments"]
+                    value=dispatch(name,raw)
+                    seen.add(call_id)
+                    accepted=True
+                finally:
+                    self.telemetry.record_tool(rid,name if isinstance(name,str) else "UNKNOWN",
+                        start_tool,max(0,(time.monotonic_ns()-tick_tool)//1_000_000),accepted)
+                messages.extend([{"role":"assistant","content":content,"tool_calls":[
+                    {"id":call_id,"type":"function","function":{"name":name,"arguments":raw}}]},
+                    {"role":"tool","tool_call_id":call_id,"content":str(value)}])
+            raise ValueError("Turn limit")
+        finally:
+            self.telemetry.finish_task(task,success)

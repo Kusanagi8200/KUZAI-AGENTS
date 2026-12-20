@@ -4,25 +4,25 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 **BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
 
-[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)
+[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)&#8202;![STEP 05](https://img.shields.io/badge/STEP%2005-DONE-2EA043?style=flat-square)&#8202;![STEP 06](https://img.shields.io/badge/STEP%2006-IN%20PROGRESS-DBAB09?style=flat-square)
 
 ---
 
 ## **`Project status - 2026-12-20`**
 
-**Foundation operational - STEP 04 complete. Next: STEP 05, local model tool-calling evaluation.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 synthetic agent engine and telemetry prototype under acceptance.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
 ## **`Architecture`**
 
 - FHC2: local Python orchestration and GPU inference through the existing llama.cpp service.
-- Qwen: existing Qwen3-8B Q5_K_M model, API model ID `qwen3-8b-q5km`.
+- Qwen: Qwen3.5-9B Q4_K_M, API model ID `qwen3.5-9b-q4km`; systemd loopback API, 32768-token context, Q8 KV cache.
 - GitHub Actions: CPU-based automated tests and technical checks.
 - GOGIT: independent, allowlisted public audit reporting, with verified backups and Git publication.
-- Planned: SQLite task state, structured tool contracts, isolated unprivileged agent runtime and human approval gates.
+- Prototype: SQLite task state, structured synthetic tool contracts; isolated unprivileged agent runtime and human approval gates remain planned.
 
-No paid AI subscription or additional model download is required for the planned initial tool-calling tests. Agent execution and orchestration are not yet operational.
+No paid AI subscription is required. The initial prototype only executes two pure arithmetic tools; deployment and real repository tools remain gated.
 
 ## **`Validated installation`**
 
@@ -34,8 +34,9 @@ No paid AI subscription or additional model download is required for the planned
 | Git repository and main branch synchronization | Validated at STEP 04W before this documentation update |
 | GitHub Actions CPU CI | Passed for publisher commit |
 | GOGIT dry-run, publication and independent remote retrieval | Passed |
-| Model tool calling | Not yet tested |
-| Agent runtime and isolation | Planned |
+| Model tool calling | Passed synthetic single and sequential tool probes |
+| Native output capacity | 22994 input + 8192 output tokens, no truncation; 1573 MiB minimum free VRAM |
+| Agent prototype | CPU tests and live GOGIT acceptance required; isolation planned |
 
 ## **`Installation and local checks`**
 
@@ -55,6 +56,8 @@ The current reporting foundation uses the Python standard library. The productio
 
 | Path | Purpose |
 | --- | --- |
+| `core/agent_engine.py` | Bounded local synthetic agent loop and strict tool dispatch |
+| `core/agent_telemetry.py` | Private SQLite WAL task, request and tool-event metadata |
 | `core/public_metrics.py` | Strict numeric metric validation |
 | `core/public_report.py` | Structured JSON reports and producer SHA-256 |
 | `core/report_storage.py` | Verified backups and duplicate checks |
@@ -100,6 +103,12 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 | KUZ-REVIEW | Independent change review |
 | KUZ-ORCHESTRATOR | Task routing and approval gates |
 
+## **`STEP 05 qualification`**
+
+- [Production service and natural chat completion](reports/assistant-results/history/KUZAI-AGENTS-05N-PRODUCTION-001.json): 7978 generated tokens, 36.62 tokens/s, 1573 MiB minimum free VRAM. Natural generation ended before the requested cap.
+- [Native capacity probe](reports/assistant-results/history/KUZAI-AGENTS-05N-NATIVE-CAPACITY-001.json): 22994 input and 8192 generated tokens, no truncation; forced continuation only in the synthetic probe.
+- [Sequential tools](reports/assistant-results/history/KUZAI-AGENTS-05N-MULTITOOLS-001.json) and [streaming](reports/assistant-results/history/KUZAI-AGENTS-05N-STREAMING-001.json): passed; first visible fragment 160 ms.
+
 ## **`Native telemetry and PHP monitor`**
 
 Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
@@ -120,8 +129,8 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 02 | Independent Git repository | Complete |
 | 03 | Python environment | Complete |
 | 04 | GOGIT and CPU CI foundation | Complete |
-| 05 | Qwen structured tool-calling tests | Next |
-| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Planned |
+| 05 | Qwen structured tool-calling tests and production profile | Complete |
+| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Acceptance pending |
 | 07 | Unprivileged runtime, sandbox and security validation | Planned |
 | 08 | Extended CI and agent workflow integration | Planned |
 | 09 | Historical reporting and regression tests | Planned |
@@ -151,7 +160,7 @@ Isolation must be validated before any real agent execution against system resou
 
 ## **`Known limitations`**
 
-Tool calling is unverified. The nonprivileged runtime and access boundaries remain to be implemented. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The existing model API exposure requires a security review before agent integration.
+Synthetic tool calling is validated. The STEP 06 prototype is not a security sandbox: the nonprivileged runtime and access boundaries remain to be implemented. Current request telemetry is synchronous and non-streaming; TTFT remains NULL, and GPU metrics remain system-wide pending later integration. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The model API is bound to loopback; authorization and inter-process access boundaries require further review before real agent integration.
 
 ## **`Project`**
 
