@@ -13,6 +13,13 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/monitor_inventory.py": {
+        "MONITOR_PRESENT": 1, "BACKUP_DIR_PRESENT": 1,
+        "PHP_FILES": 100000, "JS_FILES": 100000, "CSS_FILES": 100000, "JSON_FILES": 100000,
+        "APACHE_ACTIVE": 1, "AGENTS_ACTIVE": 1, "MODEL_ACTIVE": 1,
+        "AGENT_TELEMETRY_PRESENT": 1, "SYSTEM_TELEMETRY_PRESENT": 1,
+        "CODE_HASH_PASS": 1, "DB_INTEGRITY_PASS": 1, "INVENTORY_PASS": 1,
+    },
     "tools/public-audits/agent_orchestration_v2.py": {
         "CODE_HASH_PASS": 1, "AUDIT_PASS": 1, "MINI_PASS": 1, "CI_PASS": 1, "HANDOFF_PASS": 1,
         "TASKS": 3, "AGENTS": 3, "REQUESTS": 12, "TOOLS": 9, "USAGE_RECORDS": 12, "TTFT_RECORDS": 12,

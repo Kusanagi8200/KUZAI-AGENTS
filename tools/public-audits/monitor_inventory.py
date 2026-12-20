@@ -21,10 +21,15 @@ def inventory(root):
                 counts[key]+=1
     return counts
 
-def main():
-    root=Path("/var/www/html/KUZAI-MONITOR")
-    m=dict(MONITOR_PRESENT=int(root.is_dir() and not root.is_symlink()),
-           BACKUP_DIR_PRESENT=int(Path("/root/KUZAI-MONITOR-backups").is_dir()),
+def directory_present(path):
+    try:
+        return int(path.is_dir() and not path.is_symlink())
+    except OSError:
+        return 0
+
+def main(root=Path("/var/www/html/KUZAI-MONITOR"), backup=Path("/root/KUZAI-MONITOR-backups")):
+    m=dict(MONITOR_PRESENT=directory_present(root),
+           BACKUP_DIR_PRESENT=directory_present(backup),
            PHP_FILES=0,JS_FILES=0,CSS_FILES=0,JSON_FILES=0,
            APACHE_ACTIVE=0,AGENTS_ACTIVE=0,MODEL_ACTIVE=0,
            AGENT_TELEMETRY_PRESENT=int((REPO/"core/agent_telemetry.py").is_file()),
