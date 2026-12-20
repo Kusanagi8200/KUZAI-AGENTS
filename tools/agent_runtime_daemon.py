@@ -11,7 +11,7 @@ from pathlib import Path
 
 # The installed code tree is immutable to the service account.
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai,TOOL_NAMES,unique_object
+from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai,TOOL_NAMES,CI_ADD_TOOLS,unique_object
 from core.agent_telemetry import Telemetry,uid,now_ms
 from core.agent_stream import stream_request
 
@@ -147,7 +147,7 @@ def pipeline_steps(run_stage,audit,mini):
             raise StageFailure(3)
         flags["handoff_pass"]=1
         stage=3
-        answer,payload=run_stage("KUZ-CI",TOOL_NAMES,
+        answer,payload=run_stage("KUZ-CI",CI_ADD_TOOLS,
             "Call add_numbers exactly once with the supplied a and b. Reply only with the resulting integer.",
             f"Compute the total controlled records using a={train} and b={validation}.",
             "add_numbers",{"a":train,"b":validation})
@@ -180,28 +180,32 @@ def orchestrate():
                 nonlocal calls
                 if messages[-1].get("role")=="tool":
                     if calls!=1 or payloads:
-                        raise StageFailure(4)
+                        raise StageFailure(5)
                     payloads.append(workflow_tool_payload(messages))
                 result=stream_request(messages,tool_names=profile)
                 raw_calls=result["choices"][0]["message"].get("tool_calls") or []
                 if raw_calls:
                     if calls!=0 or len(raw_calls)!=1:
-                        raise StageFailure(4)
+                        raise StageFailure(6)
                     try:
                         fn=raw_calls[0]["function"]
                         decoded=json.loads(fn["arguments"],object_pairs_hook=unique_object)
-                        if fn["name"]!=tool or type(decoded) is not dict or decoded!=args or any(type(v) is not int for v in decoded.values()):
-                            raise StageFailure(4)
                     except (ValueError,TypeError,KeyError,IndexError):
-                        raise StageFailure(4) from None
+                        raise StageFailure(7) from None
+                    if fn.get("name")!=tool:
+                        raise StageFailure(8)
+                    if type(decoded) is not dict or decoded!=args or any(type(v) is not int for v in decoded.values()):
+                        raise StageFailure(9)
                     calls+=1
                 return result
             transport.transport_kind="sse"
             answer=AgentEngine(t,transport,batch_id=batch,allowed_tools=profile).run(agent,instruction,prompt)
             events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=? AND t.agent_id=?",(batch,agent)).fetchall()
             requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=? AND agent_id=?",(batch,agent)).fetchone()[0]
-            if calls!=1 or len(payloads)!=1 or events!=[(tool,"accepted")] or requests!=2:
-                raise StageFailure(4)
+            if calls!=1 or len(payloads)!=1:
+                raise StageFailure(10)
+            if events!=[(tool,"accepted")] or requests!=2:
+                raise StageFailure(11)
             return answer,payloads[0]
         flags=pipeline_steps(run_stage,audit,mini)
     return {"accepted":1,"batch_id":batch,**flags}
