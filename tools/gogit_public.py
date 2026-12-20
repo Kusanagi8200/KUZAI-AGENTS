@@ -13,6 +13,12 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/engine_version.py": {
+        "BUILD_NUMBER": 999999, "COMMIT_AVAILABLE": 1, "COMMIT_HEX_HIGH": 65535,
+        "COMMIT_HEX_LOW": 65535, "VERSION_PASS": 1, "HELP_PASS": 1,
+        "FLASH_OPTION": 1, "KV_K_OPTION": 1, "KV_V_OPTION": 1,
+        "JINJA_OPTION": 1, "EMBEDDINGS_OPTION": 1, "CUDA_DEVICE_OPTION": 1,
+    },
     "tools/public-audits/migration_preflight.py": {
         "HOST_PASS": 1, "SERVICE_ACTIVE": 1, "PID_FOUND": 1, "BINARY_FOUND": 1,
         "BUILD_NUMBER": 999999, "CONTEXT_CONFIGURED": 1000000, "GPU_LAYERS_CONFIGURED": 1000000,
