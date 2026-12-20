@@ -73,14 +73,15 @@ def timing_from(result):
     return (rate("prompt_per_second"),rate("predicted_per_second"))
 
 class AgentEngine:
-    def __init__(self, telemetry, transport=request):
+    def __init__(self, telemetry, transport=request, batch_id=None):
         self.telemetry = telemetry
         self.transport = transport
+        self.batch_id = batch_id
 
     def run(self, agent_id, instruction, prompt):
         if any(not isinstance(s,str) or not s or len(s)>4096 for s in (instruction,prompt)):
             raise ValueError("Prompt bound exceeded")
-        task = self.telemetry.start_task(agent_id)
+        task = self.telemetry.start_task(agent_id,self.batch_id)
         success = False
         messages = [{"role":"system","content":instruction},{"role":"user","content":prompt}]
         seen = set()
@@ -113,7 +114,9 @@ class AgentEngine:
                         max(0,(time.monotonic_ns()-tick)//1_000_000),
                         max(0,(time.process_time_ns()-cpu)//1_000_000),ok,
                         usage_from(result) if isinstance(result,dict) else None,
-                        timing_from(result) if isinstance(result,dict) else None,finish)
+                        timing_from(result) if isinstance(result,dict) else None,finish,
+                        result.get('_stream_metrics') if isinstance(result,dict) else
+                        ({} if getattr(self.transport,'transport_kind',None)=='sse' else None))
                 if not calls:
                     if not content.strip():
                         raise ValueError("Empty final response")
