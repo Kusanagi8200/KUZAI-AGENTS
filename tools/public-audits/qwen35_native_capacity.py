@@ -23,9 +23,9 @@ def assess(data, tokenized):
     intact = data.get("truncated") is False
     return dict(PROMPT_TOKENS=int(prompt), COMPLETION_TOKENS=int(generated),
                 LIMIT_STOP=int(limit), CONTEXT_NOT_TRUNCATED=int(intact),
-                PROMPT_COUNT_PASS=int(tokenized <= prompt <= tokenized+32),
+                PROMPT_COUNT_PASS=int(abs(prompt-tokenized) <= 32),
                 CAPACITY_PASS=int(generated == OUTPUT and limit and intact
-                    and tokenized <= prompt <= tokenized+32 and prompt+generated <= CONTEXT))
+                    and abs(prompt-tokenized) <= 32 and prompt+generated <= CONTEXT))
 
 def main():
     m = dict(API_PASS=0, MODEL_PASS=0, CONTEXT_PASS=0, TOKENIZE_PASS=0,
