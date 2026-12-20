@@ -1,0 +1,22 @@
+{
+  "metrics": {
+    "ANSWER_PASS": 1,
+    "API_PASS": 1,
+    "COMPLETION_TOKENS": 2131,
+    "ELAPSED_MS": 56480,
+    "FINISH_STOP": 1,
+    "PROMPT_TOKENS": 50,
+    "REASONING_PRESENT": 1,
+    "REASONING_TOKENS": 2126,
+    "REASONING_TOKENS_AVAILABLE": 1,
+    "THINKING_ENABLED": 1,
+    "VISIBLE_TOKENS": 2,
+    "VISIBLE_TOKENS_AVAILABLE": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "16c45f3313dc0bc727efb3aa6fa508ca096bf428d5aff2f0042c18693dc04f7e",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05M-QWEN35-THINKING8192-001",
+  "timestamp_utc": "2026-12-20T17:46:13.172326+00:00"
+}
