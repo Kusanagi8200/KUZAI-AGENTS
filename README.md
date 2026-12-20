@@ -31,7 +31,7 @@ No paid AI subscription or additional model download is required for the planned
 | FHC2 Ubuntu 24.04.5 LTS, Intel i9-13900H, 32 GB RAM, RTX 5060 Laptop 8 GB | Validated |
 | Python 3.12.3, isolated virtual environment, SQLite 3.45.1 | Validated |
 | Existing llama.cpp API health and model discovery | Validated |
-| Git repository and main branch synchronization | Validated at STEP 04U |
+| Git repository and main branch synchronization | Validated at STEP 04W before this documentation update |
 | GitHub Actions CPU CI | Passed for publisher commit |
 | GOGIT dry-run, publication and independent remote retrieval | Passed |
 | Model tool calling | Not yet tested |
@@ -100,6 +100,18 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 | KUZ-REVIEW | Independent change review |
 | KUZ-ORCHESTRATOR | Task routing and approval gates |
 
+## **`Native telemetry and PHP monitor`**
+
+Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
+
+- Correlate agent, task, session, request and tool-call IDs. Record input, output and total tokens, generation and prompt-processing throughput, TTFT, latency, context usage and errors when supported by the backend.
+- Distinguish global llama.cpp counters from per-request and per-agent measurements. Validate concurrent attribution and mark unavailable measurements explicitly.
+- Collect CPU, RAM, GPU utilization, VRAM, temperature, power, slots and request activity. Provide live and historical per-agent and system views.
+- Use bounded asynchronous collection, SQLite WAL, configurable retention and a read-only local supervision API. Measure monitoring overhead and dropped events.
+- Install the PHP/JavaScript dashboard under the planned `monitor/` directory after engine installation and security validation. Its failure must not stop agents.
+- Include LLM LIVE, SYSTEM LIVE, AGENTS LIVE, TASKS LIVE, TOKEN ANALYTICS, GOGIT / CI, HISTORY and SECURITY views.
+- No raw prompts or responses stored by default, no privileged credentials in PHP, and no private telemetry published to GitHub. GOGIT remains restricted to approved public audit metrics.
+
 ## **`Roadmap`**
 
 | Step | Milestone | Status |
@@ -109,11 +121,14 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 | 03 | Python environment | Complete |
 | 04 | GOGIT and CPU CI foundation | Complete |
 | 05 | Qwen structured tool-calling tests | Next |
-| 06 | First read-only agent prototype | Planned |
+| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Planned |
 | 07 | Unprivileged runtime, sandbox and security validation | Planned |
 | 08 | Extended CI and agent workflow integration | Planned |
 | 09 | Historical reporting and regression tests | Planned |
-| 10 | Controlled Mini-Kuzai integration | Planned |
+| 10 | Native telemetry validation and read-only supervision API | Planned |
+| 11 | PHP KUZAI-AGENTS MONITOR installation | Planned |
+| 12 | Live dashboards, token analytics and monitoring load tests | Planned |
+| 13 | Controlled Mini-Kuzai integration | Planned |
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
 
