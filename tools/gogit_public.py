@@ -13,6 +13,13 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/documentation.py": {
+        "DOC_DASH_PASS": 1,
+        "DOC_HEADINGS_PASS": 1,
+        "DOC_SIGNATURE_PASS": 1,
+        "DOC_BADGES_PASS": 1,
+        "WORKTREE_CLEAN": 1,
+    },
     "tools/public-audits/gogit_selftest.py": {
         "SELFTEST_PASS": 1,
         "SELFTEST_FAIL": 0,

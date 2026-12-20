@@ -23,3 +23,8 @@ jobs:
         run: python -B -m unittest discover -s tests -v
       - name: GOGIT selftest
         run: python -B tools/public-audits/gogit_selftest.py
+      - name: Documentation conventions
+        run: |
+          python -B tools/public-audits/documentation.py > /tmp/kuzai-doc-audit.txt
+          cat /tmp/kuzai-doc-audit.txt
+          test "$(grep -c '=1$' /tmp/kuzai-doc-audit.txt)" -eq 5
