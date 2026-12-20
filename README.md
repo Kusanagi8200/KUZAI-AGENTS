@@ -4,6 +4,10 @@ Local AI Agent Orchestration Framework — Open source · Self-hosted · Python 
 
 **BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
 
+[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)
+
+---
+
 ## Project status — 2026-12-20
 
 **Foundation operational — STEP 04 complete. Next: STEP 05, local model tool-calling evaluation.**
@@ -134,3 +138,7 @@ Part of THE KUZ NETWORK / KUZLAB. Independent, self-hosted research and developm
 - [KUZAI.ORG](https://kuzai.org)
 
 Open-source intent; licensing terms should be formalized in a dedicated LICENSE file before distribution.
+
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
