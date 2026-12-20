@@ -13,6 +13,12 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/qwen_tool_calling.py": {
+        "API_PASS": 1, "TOOL_CALL_PASS": 1, "ARGUMENTS_PASS": 1,
+        "TOOL_RESULT_PASS": 1, "REPEAT_PASS": 1, "UNKNOWN_TOOL_REJECTED": 1,
+        "PROMPT_TOKENS": 400000, "COMPLETION_TOKENS": 400000,
+        "USAGE_AVAILABLE": 4, "ELAPSED_MS": 60000,
+    },
     "tools/public-audits/documentation.py": {
         "DOC_DASH_PASS": 1,
         "DOC_HEADINGS_PASS": 1,
