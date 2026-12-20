@@ -10,7 +10,7 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ## **`Project status - 2026-12-20`**
 
-**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 synthetic agent engine and telemetry prototype under acceptance.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06A synthetic agent engine accepted; STEP 06B streaming and persistent telemetry under acceptance.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -36,7 +36,7 @@ No paid AI subscription is required. The initial prototype only executes two pur
 | GOGIT dry-run, publication and independent remote retrieval | Passed |
 | Model tool calling | Passed synthetic single and sequential tool probes |
 | Native output capacity | 22994 input + 8192 output tokens, no truncation; 1573 MiB minimum free VRAM |
-| Agent prototype | CPU tests and live GOGIT acceptance required; isolation planned |
+| Agent prototype | STEP 06A live: 2 agents, 2 successful tasks, 5 requests, 3 accepted tools, 2838 tokens; isolation planned |
 
 ## **`Installation and local checks`**
 
@@ -109,6 +109,13 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - [Native capacity probe](reports/assistant-results/history/KUZAI-AGENTS-05N-NATIVE-CAPACITY-001.json): 22994 input and 8192 generated tokens, no truncation; forced continuation only in the synthetic probe.
 - [Sequential tools](reports/assistant-results/history/KUZAI-AGENTS-05N-MULTITOOLS-001.json) and [streaming](reports/assistant-results/history/KUZAI-AGENTS-05N-STREAMING-001.json): passed; first visible fragment 160 ms.
 
+## **`STEP 06 prototype telemetry`**
+
+- [STEP 06A live audit](reports/assistant-results/history/KUZAI-AGENTS-06A-ENGINE-LIVE-001.json): 2 agents, 5 requests, 3 accepted tools, 2717 input and 121 output tokens, 4071 ms cumulative request time, 88 ms client CPU time.
+- STEP 06B adds persistent SQLite WAL under ignored `runtime/telemetry/agents.sqlite3`, owner-only permissions, collection IDs, streaming tool-call assembly, distinct first-fragment / first-visible metrics and bounded background CPU, RAM and GPU samples.
+- System samples are correlated by collection ID, not attributed to an individual agent. The database is a controlled synthetic test runtime, not the future unprivileged production database. No raw prompts, responses or arguments are retained by the prototype.
+- Existing incompatible database schemas require reviewed migration; no automatic destructive migration or retention deletion is performed.
+
 ## **`Native telemetry and PHP monitor`**
 
 Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
@@ -130,7 +137,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 03 | Python environment | Complete |
 | 04 | GOGIT and CPU CI foundation | Complete |
 | 05 | Qwen structured tool-calling tests and production profile | Complete |
-| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Acceptance pending |
+| 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | 06A complete; 06B acceptance pending |
 | 07 | Unprivileged runtime, sandbox and security validation | Planned |
 | 08 | Extended CI and agent workflow integration | Planned |
 | 09 | Historical reporting and regression tests | Planned |
@@ -160,7 +167,7 @@ Isolation must be validated before any real agent execution against system resou
 
 ## **`Known limitations`**
 
-Synthetic tool calling is validated. The STEP 06 prototype is not a security sandbox: the nonprivileged runtime and access boundaries remain to be implemented. Current request telemetry is synchronous and non-streaming; TTFT remains NULL, and GPU metrics remain system-wide pending later integration. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The model API is bound to loopback; authorization and inter-process access boundaries require further review before real agent integration.
+Synthetic tool calling is validated. The STEP 06 prototype is not a security sandbox: the nonprivileged runtime and access boundaries remain to be implemented. STEP 06B adds bounded SSE and global host sampling; live validation is pending. Native generation rate remains nullable if the backend omits timings. TTFT is first generated fragment; first visible text is recorded independently. GPU metrics remain explicitly system-wide. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The model API is bound to loopback; authorization and inter-process access boundaries require further review before real agent integration.
 
 ## **`Project`**
 
