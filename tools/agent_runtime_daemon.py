@@ -10,7 +10,7 @@ from pathlib import Path
 
 # The installed code tree is immutable to the service account.
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai
+from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai,TOOL_NAMES,unique_object
 from core.agent_telemetry import Telemetry,uid,now_ms
 from core.agent_stream import stream_request
 
@@ -106,8 +106,65 @@ def mini_audit():
         all_tools=count("SELECT count(*) FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE batch_id=?")
     return {"accepted":1,"answer_pass":answer_ok,"requests":requests,"tools":tools,"all_tools":all_tools,"batch_id":batch}
 
+def pipeline_steps(run_stage,audit,mini):
+    """Fixed fail-closed workflow. Validated numeric handoff only."""
+    flags={"audit_pass":0,"mini_pass":0,"ci_pass":0,"handoff_pass":0}
+    try:
+        answer=run_stage("KUZ-AUDIT",AUDIT_TOOLS,
+            "Call get_public_audit exactly once with empty arguments. Reply only with the integer PERSISTED_SUCCESS_TASKS from the tool result.",
+            "Read the historical runtime audit successful-task count.", "get_public_audit",{})
+        if answer!=str(audit["PERSISTED_SUCCESS_TASKS"]):
+            return flags
+        flags["audit_pass"]=1
+        answer=run_stage("KUZ-MINI",MINI_TOOLS,
+            "Call get_mini_kuzai_v86 exactly once with empty arguments. Reply only with TRAIN_RECORDS followed by a comma and VALIDATION_RECORDS, no spaces or other text.",
+            "Read both record counts in the historical V86 controlled report.", "get_mini_kuzai_v86",{})
+        if answer!=str(mini["TRAIN_RECORDS"])+","+str(mini["VALIDATION_RECORDS"]):
+            return flags
+        flags["mini_pass"]=1
+        train,validation=map(int,answer.split(","))
+        flags["handoff_pass"]=1
+        answer=run_stage("KUZ-CI",TOOL_NAMES,
+            "Call add_numbers exactly once with the supplied a and b. Reply only with the resulting integer.",
+            f"Compute the total controlled records using a={train} and b={validation}.",
+            "add_numbers",{"a":train,"b":validation})
+        flags["ci_pass"]=int(answer==str(train+validation))
+    except (OSError,ValueError,TypeError,KeyError,IndexError):
+        pass
+    return flags
+
+def orchestrate():
+    batch=uid()
+    audit=read_public_audit()
+    mini=read_mini_kuzai()
+    with Telemetry(DB) as t:
+        def run_stage(agent,profile,instruction,prompt,tool,args):
+            calls=0
+            def transport(messages):
+                nonlocal calls
+                result=stream_request(messages,tool_names=profile)
+                raw_calls=result["choices"][0]["message"].get("tool_calls") or []
+                if raw_calls:
+                    if calls!=0 or len(raw_calls)!=1:
+                        raise ValueError("Unexpected workflow tool count")
+                    fn=raw_calls[0]["function"]
+                    decoded=json.loads(fn["arguments"],object_pairs_hook=unique_object)
+                    if fn["name"]!=tool or decoded!=args or any(type(v) is not int for v in decoded.values()):
+                        raise ValueError("Unexpected workflow tool or arguments")
+                    calls+=1
+                return result
+            transport.transport_kind="sse"
+            answer=AgentEngine(t,transport,batch_id=batch,allowed_tools=profile).run(agent,instruction,prompt)
+            events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=? AND t.agent_id=?",(batch,agent)).fetchall()
+            requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=? AND agent_id=?",(batch,agent)).fetchone()[0]
+            if calls!=1 or events!=[(tool,"accepted")] or requests!=2:
+                raise ValueError("Workflow stage telemetry mismatch")
+            return answer
+        flags=pipeline_steps(run_stage,audit,mini)
+    return {"accepted":1,"batch_id":batch,**flags}
+
 def authorize(peer_uid, command):
-    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit")
+    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit","orchestrate")
 
 def main():
     status=security_status()
@@ -158,6 +215,8 @@ def main():
                             result=project_audit()
                         elif command=="mini-audit":
                             result=mini_audit()
+                        elif command=="orchestrate":
+                            result=orchestrate()
                         else:
                             result=synthetic()
                         conn.sendall((json.dumps(result)+"\n").encode())
