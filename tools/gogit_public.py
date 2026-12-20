@@ -13,6 +13,7 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/scientific_runtime.py": {k: 1 for k in ("SNAPSHOT_PASS","ANSWER_PASS","REQUEST_COUNT_PASS","TOOL_COUNT_PASS","MONITOR_TOOL_PASS","MODEL_UNCHANGED","ISOLATION_PASS","QUALIFICATION_PASS")},
     "tools/public-audits/gogit_runtime.py": {k: 1 for k in ("SNAPSHOT_PASS","ANSWER_PASS","REQUEST_COUNT_PASS","TOOL_COUNT_PASS","MONITOR_TOOL_PASS","MODEL_UNCHANGED","ISOLATION_PASS","QUALIFICATION_PASS")},
     "tools/public-audits/monitor_final.py": {"TIMER_ACTIVE": 1, "TIMER_ENABLED": 1, "APACHE_READ_PASS": 1, "APACHE_WRITE_DENIED": 1, "DB_PRIVATE_PASS": 1, "SNAPSHOT_FRESH": 1, "SCHEMA_PASS": 1, "PHP_PASS": 1, "MODEL_ACTIVE": 1, "AGENTS_ACTIVE": 1, "MONITOR_PASS": 1},
     "tools/public-audits/monitor_inventory.py": {
