@@ -218,6 +218,6 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - [Live monitor qualification](reports/assistant-results/history/KUZAI-AGENTS-09B-MONITOR-FINAL-001.json): 11/11 checks passed.
 - Dedicated five-second systemd timer exports bounded read-only SQLite metadata to a private snapshot readable by Apache. Apache cannot write the snapshot directory or read the database.
 - PHP/JavaScript dashboard extends the existing monitor at `/var/www/html/KUZAI-MONITOR`. Global GPU metrics are not per-agent measurements.
-- Visual refinements on FHC2 require source reconciliation before claiming reproducible installation. V87 remains paused.
+- The layout patch versions the FHC2 visual refinements: agent section order, compact values, batch wrapping, chart spacing, individual card inversion and dynamic model banner. First-install tooling backs up both PHP files and validates syntax before installation. Model discovery uses loopback /v1/models with an 800 ms timeout per refresh. Existing installations must not rerun the first-install script; live reconciliation and qualification are separate. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

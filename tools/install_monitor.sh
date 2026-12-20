@@ -25,9 +25,14 @@ getent passwd kuzai-agents >/dev/null
 getent group www-data >/dev/null
 BACKUP=$(mktemp -d "$B/$(date +%Y%m%d-%H%M%S)-09b-XXXXXX")
 cp -a "$M/index.php" "$BACKUP/index.php"
-(cd "$BACKUP"; sha256sum index.php > SHA256SUMS; sha256sum -c SHA256SUMS)
+cp -a "$M/app/llm_metrics.php" "$BACKUP/llm_metrics.php"
+(cd "$BACKUP"; sha256sum index.php llm_metrics.php > SHA256SUMS; sha256sum -c SHA256SUMS)
 cmp "$M/index.php" "$BACKUP/index.php"
-python3 -B tools/monitor_patch.py "$M/index.php" monitor/agent_render.js "$BACKUP/index.new.php"
+cmp "$M/app/llm_metrics.php" "$BACKUP/llm_metrics.php"
+python3 -B tools/monitor_patch.py "$M/index.php" monitor/agent_render.js "$BACKUP/index.agents.php"
+python3 -B tools/monitor_layout.py layout "$BACKUP/index.agents.php" "$BACKUP/index.new.php"
+python3 -B tools/monitor_layout.py collector "$M/app/llm_metrics.php" "$BACKUP/llm_metrics.new.php"
+php -l "$BACKUP/llm_metrics.new.php"
 php -l "$BACKUP/index.new.php"
 php -l monitor/agent_metrics.php
 rollback() {
@@ -35,6 +40,7 @@ rollback() {
  systemctl stop kuzai-monitor-export.service || true
  (cd "$BACKUP"; sha256sum -c SHA256SUMS) || return 1
  cp -a "$BACKUP/index.php" "$M/index.php"
+ cp -a "$BACKUP/llm_metrics.php" "$M/app/llm_metrics.php"
  rm -f "$M/app/agent_metrics.php" "$U/kuzai-monitor-export.service" "$U/kuzai-monitor-export.timer"
  rm -f "$O/monitor_export.py" "$D/snapshot.json"
  rmdir "$O" "$D" || true
@@ -52,6 +58,7 @@ runuser -u www-data -- test -r "$D/snapshot.json"
 if runuser -u www-data -- test -r /var/lib/kuzai-agents/agents.sqlite3; then false; fi
 if runuser -u www-data -- test -w "$D"; then false; fi
 install -m 0644 monitor/agent_metrics.php "$M/app/agent_metrics.php"
+install -m 0644 "$BACKUP/llm_metrics.new.php" "$M/app/llm_metrics.php"
 install -m 0644 "$BACKUP/index.new.php" "$M/index.php"
 php -l "$M/index.php"
 systemctl enable --now kuzai-monitor-export.timer
