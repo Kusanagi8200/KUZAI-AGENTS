@@ -1,25 +1,27 @@
 {
   "metrics": {
-    "AGENTS": 2,
+    "AGENTS": 3,
     "AUDIT_PASS": 1,
     "CI_PASS": 0,
     "CODE_HASH_PASS": 1,
     "DB_INTEGRITY_PASS": 1,
-    "HANDOFF_PASS": 0,
-    "MINI_PASS": 0,
+    "FAIL_KIND": 4,
+    "FAIL_STAGE": 3,
+    "HANDOFF_PASS": 1,
+    "MINI_PASS": 1,
     "MODEL_UNCHANGED": 1,
-    "ORDER_PASS": 0,
-    "REQUESTS": 4,
-    "TASKS": 2,
+    "ORDER_PASS": 1,
+    "REQUESTS": 5,
+    "TASKS": 3,
     "TOOLS": 2,
     "TOOL_PROFILE_PASS": 0,
-    "TTFT_RECORDS": 4,
-    "USAGE_RECORDS": 4
+    "TTFT_RECORDS": 5,
+    "USAGE_RECORDS": 5
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "80015da20a945146ee637bac4734f6b4e1f5fd8a602d1753ee2ddbd2f08be7ba",
+  "producer_sha256": "fe0b0be380f113170237d62bc7e5448d349f1e69c1ccc08134e13573d5a92986",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-09A-ORCHESTRATION-001",
-  "timestamp_utc": "2026-12-20T19:33:18.732989+00:00"
+  "step_id": "KUZAI-AGENTS-09A-ORCHESTRATION-V2-001",
+  "timestamp_utc": "2026-12-20T19:37:40.296175+00:00"
 }
