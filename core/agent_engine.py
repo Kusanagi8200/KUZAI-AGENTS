@@ -15,6 +15,7 @@ MAX_OUTPUT = 512
 MAX_RESPONSE = 1_048_576
 MAX_INTEGER = 1_000_000
 TOOL_NAMES = ("add_numbers", "multiply_numbers")
+CI_ADD_TOOLS = ("add_numbers",)
 AUDIT_TOOLS = ("get_public_audit",)
 MINI_TOOLS = ("get_mini_kuzai_v86",)
 MINI_SNAPSHOT = Path("/opt/kuzai-agents/mini-kuzai-v86.json")
@@ -136,7 +137,7 @@ class AgentEngine:
     def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
         self.batch_id = batch_id
-        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS):
+        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS):
             raise ValueError('Unapproved tool profile')
         self.allowed_tools=tuple(allowed_tools)
         self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport
