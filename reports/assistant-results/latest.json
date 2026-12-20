@@ -1,21 +1,18 @@
 {
   "metrics": {
-    "AGENTS_ACTIVE": 1,
-    "APACHE_READ_PASS": 1,
-    "APACHE_WRITE_DENIED": 1,
-    "DB_PRIVATE_PASS": 1,
-    "MODEL_ACTIVE": 1,
-    "MONITOR_PASS": 1,
-    "PHP_PASS": 1,
-    "SCHEMA_PASS": 1,
-    "SNAPSHOT_FRESH": 1,
-    "TIMER_ACTIVE": 1,
-    "TIMER_ENABLED": 1
+    "ANSWER_PASS": 0,
+    "ISOLATION_PASS": 1,
+    "MODEL_UNCHANGED": 1,
+    "MONITOR_TOOL_PASS": 0,
+    "QUALIFICATION_PASS": 0,
+    "REQUEST_COUNT_PASS": 1,
+    "SNAPSHOT_PASS": 1,
+    "TOOL_COUNT_PASS": 1
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "d1170f16e94dc790596b42899802413c1056eb2a8ce7e9edb281947aac11e2d3",
+  "producer_sha256": "0bfdb7a5b20bc3bbc4f5fcdd1908cc7b8db485c2b52941b5087cc411452b458f",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-09B-MONITOR-FINAL-002",
-  "timestamp_utc": "2026-12-20T21:18:30.287682+00:00"
+  "step_id": "KUZAI-AGENTS-10B-GOGIT-RUNTIME-001",
+  "timestamp_utc": "2026-12-20T21:40:14.042639+00:00"
 }
