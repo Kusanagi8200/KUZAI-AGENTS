@@ -17,6 +17,9 @@ MAX_INTEGER = 1_000_000
 TOOL_NAMES = ("add_numbers", "multiply_numbers")
 CI_ADD_TOOLS = ("add_numbers",)
 AUDIT_TOOLS = ("get_public_audit",)
+GOGIT_TOOLS = ("get_gogit_monitor",)
+GOGIT_SNAPSHOT = Path("/opt/kuzai-agents/gogit-monitor.json")
+GOGIT_KEYS = frozenset("AGENTS_ACTIVE APACHE_READ_PASS APACHE_WRITE_DENIED DB_PRIVATE_PASS MODEL_ACTIVE MONITOR_PASS PHP_PASS SCHEMA_PASS SNAPSHOT_FRESH TIMER_ACTIVE TIMER_ENABLED".split())
 MINI_TOOLS = ("get_mini_kuzai_v86",)
 MINI_SNAPSHOT = Path("/opt/kuzai-agents/mini-kuzai-v86.json")
 MINI_KEYS = frozenset({"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS",
@@ -62,7 +65,23 @@ def read_public_audit():
 def read_mini_kuzai():
     return read_snapshot(MINI_SNAPSHOT,validate_mini_snapshot)
 
+def validate_gogit_snapshot(data):
+    if type(data) is not dict or set(data) != {"historical","step_id","timestamp_utc","metrics"}:
+        raise ValueError("GOGIT schema")
+    if data["historical"] is not True or data["step_id"] != "KUZAI-AGENTS-09B-MONITOR-FINAL-002" or data["timestamp_utc"] != "2026-12-20T21:18:30.287682+00:00":
+        raise ValueError("GOGIT identity")
+    metrics = data["metrics"]
+    if type(metrics) is not dict or set(metrics) != GOGIT_KEYS or any(type(v) is not int or v not in (0,1) for v in metrics.values()):
+        raise ValueError("GOGIT metrics")
+    return data
+
+def read_gogit_monitor():
+    return read_snapshot(GOGIT_SNAPSHOT,validate_gogit_snapshot)
+
 def tool_schema(name):
+    if name in GOGIT_TOOLS:
+        return {"type":"function","function":{"name":name,"description":"Read pinned historical monitor qualification, not live state. No arguments.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
+
     if name in AUDIT_TOOLS+MINI_TOOLS:
         description = ("Read the approved historical KUZAI-AGENTS runtime audit counters." if name in AUDIT_TOOLS else
                        "Read the historical Mini-Kuzai V86 controlled TRAIN/VALIDATION numerical report, not current project state.")
@@ -85,9 +104,13 @@ def unique_object(pairs):
     return result
 
 def dispatch(name, raw, allowed_tools=TOOL_NAMES):
-    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
+    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS+GOGIT_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError("Tool rejected")
     args = json.loads(raw, object_pairs_hook=unique_object)
+    if name in GOGIT_TOOLS:
+        if type(args) is not dict or args:
+            raise ValueError("GOGIT tool accepts no arguments")
+        return json.dumps(read_gogit_monitor(),sort_keys=True)
     if name in AUDIT_TOOLS+MINI_TOOLS:
         if type(args) is not dict or args:
             raise ValueError("Audit tool accepts no arguments")
@@ -137,7 +160,7 @@ class AgentEngine:
     def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
         self.batch_id = batch_id
-        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS):
+        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS,GOGIT_TOOLS):
             raise ValueError('Unapproved tool profile')
         self.allowed_tools=tuple(allowed_tools)
         self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport
@@ -145,6 +168,8 @@ class AgentEngine:
     def run(self, agent_id, instruction, prompt):
         if any(not isinstance(s,str) or not s or len(s)>4096 for s in (instruction,prompt)):
             raise ValueError("Prompt bound exceeded")
+        if self.allowed_tools == GOGIT_TOOLS and agent_id != "KUZ-AUDIT":
+            raise ValueError("GOGIT identity denied")
         task = self.telemetry.start_task(agent_id,self.batch_id)
         success = False
         messages = [{"role":"system","content":instruction},{"role":"user","content":prompt}]
