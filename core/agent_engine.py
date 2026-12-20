@@ -16,6 +16,13 @@ MAX_RESPONSE = 1_048_576
 MAX_INTEGER = 1_000_000
 TOOL_NAMES = ("add_numbers", "multiply_numbers")
 AUDIT_TOOLS = ("get_public_audit",)
+MINI_TOOLS = ("get_mini_kuzai_v86",)
+MINI_SNAPSHOT = Path("/opt/kuzai-agents/mini-kuzai-v86.json")
+MINI_KEYS = frozenset({"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS",
+    "V86_CONTROLLED_SCIENTIFIC_VALIDATION_PASS","TRAINING_AUTHORIZED","TRAINING_STARTED",
+    "BLIND_ACCESS","CHECKPOINT_ACCESS","RAW_DATA_PUBLISHED","SEMANTIC_VALIDATION_COMPLETE",
+    "V86_PEAK_MEMORY_OBSERVATION_AVAILABLE"})
+MINI_ZERO = MINI_KEYS - {"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS","V86_CONTROLLED_SCIENTIFIC_VALIDATION_PASS"}
 SNAPSHOT = Path("/opt/kuzai-agents/public-audit.json")
 AUDIT_KEYS = frozenset({"PERSISTED_SUCCESS_TASKS","REQUESTS","TOOLS","RECOVERY_PASS","SERIALIZATION_PASS","LIVE_DB_INTEGRITY"})
 
@@ -28,8 +35,17 @@ def validate_snapshot(data):
         raise ValueError("Snapshot acceptance failed")
     return data
 
-def read_public_audit():
-    fd=os.open(SNAPSHOT,os.O_RDONLY|os.O_NOFOLLOW)
+def validate_mini_snapshot(data):
+    if type(data) is not dict or set(data)!=MINI_KEYS or any(type(v) is not int or not 0<=v<=1_000_000 for v in data.values()):
+        raise ValueError("Invalid Mini-Kuzai snapshot")
+    if any(data[k]!=0 for k in MINI_ZERO) or data["V86_CONTROLLED_SCIENTIFIC_VALIDATION_PASS"]!=1:
+        raise ValueError("Mini-Kuzai scope mismatch")
+    if any(data[k]<=0 for k in ("TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS")):
+        raise ValueError("Mini-Kuzai invalid counts")
+    return data
+
+def read_snapshot(path,validator):
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
     with os.fdopen(fd,"rb") as stream:
         st=os.fstat(stream.fileno())
         if not stat.S_ISREG(st.st_mode) or st.st_uid!=0 or st.st_mode & 0o022 or not 0<st.st_size<=4096:
@@ -37,12 +53,20 @@ def read_public_audit():
         data=stream.read(4097)
     if len(data)>4096:
         raise ValueError("Snapshot exceeds limit")
-    return validate_snapshot(json.loads(data,object_pairs_hook=unique_object))
+    return validator(json.loads(data,object_pairs_hook=unique_object))
+
+def read_public_audit():
+    return read_snapshot(SNAPSHOT,validate_snapshot)
+
+def read_mini_kuzai():
+    return read_snapshot(MINI_SNAPSHOT,validate_mini_snapshot)
 
 def tool_schema(name):
-    if name=="get_public_audit":
+    if name in AUDIT_TOOLS+MINI_TOOLS:
+        description = ("Read the approved historical KUZAI-AGENTS runtime audit counters." if name in AUDIT_TOOLS else
+                       "Read the historical Mini-Kuzai V86 controlled TRAIN/VALIDATION numerical report, not current project state.")
         return {"type":"function","function":{"name":name,
-            "description":"Read the approved historical KUZAI-AGENTS runtime audit counters. No arguments.",
+            "description":description+" No arguments.",
             "parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
     if name not in TOOL_NAMES:
         raise ValueError("Unknown schema")
@@ -60,13 +84,13 @@ def unique_object(pairs):
     return result
 
 def dispatch(name, raw, allowed_tools=TOOL_NAMES):
-    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
+    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError("Tool rejected")
     args = json.loads(raw, object_pairs_hook=unique_object)
-    if name=="get_public_audit":
+    if name in AUDIT_TOOLS+MINI_TOOLS:
         if type(args) is not dict or args:
             raise ValueError("Audit tool accepts no arguments")
-        return json.dumps(read_public_audit(),sort_keys=True)
+        return json.dumps(read_public_audit() if name in AUDIT_TOOLS else read_mini_kuzai(),sort_keys=True)
     if type(args) is not dict or set(args) != {"a","b"}:
         raise ValueError("Arguments rejected")
     if any(type(v) is not int or abs(v) > MAX_INTEGER for v in args.values()):
@@ -112,7 +136,7 @@ class AgentEngine:
     def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
         self.batch_id = batch_id
-        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS):
+        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS):
             raise ValueError('Unapproved tool profile')
         self.allowed_tools=tuple(allowed_tools)
         self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport

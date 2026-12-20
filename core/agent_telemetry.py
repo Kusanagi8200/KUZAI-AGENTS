@@ -6,7 +6,7 @@ import time
 import uuid
 from pathlib import Path
 
-AGENTS = frozenset({"KUZ-AUDIT", "KUZ-CI"})
+AGENTS = frozenset({"KUZ-AUDIT", "KUZ-CI", "KUZ-MINI"})
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tasks (
     task_id TEXT PRIMARY KEY, session_id TEXT NOT NULL UNIQUE,
@@ -112,7 +112,7 @@ class Telemetry:
                  None if success else "REQUEST_FAILED"))
 
     def record_tool(self, request_id, name, started_ms, elapsed_ms, accepted):
-        safe_name = name if name in ("add_numbers", "multiply_numbers", "get_public_audit") else "UNKNOWN"
+        safe_name = name if name in ("add_numbers", "multiply_numbers", "get_public_audit", "get_mini_kuzai_v86") else "UNKNOWN"
         with self.db:
             self.db.execute("INSERT INTO tool_events VALUES (?,?,?,?,?,?)",
                             (uid(), request_id, safe_name, started_ms, elapsed_ms,

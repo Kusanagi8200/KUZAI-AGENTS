@@ -10,7 +10,7 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ## **`Project status - 2026-12-20`**
 
-**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A first controlled public-report reader under acceptance.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A public-report reader and STEP 08B regression accepted. STEP 08C Mini-Kuzai V86 read-only integration under acceptance.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -158,7 +158,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 05 | Qwen structured tool-calling tests and production profile | Complete |
 | 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Complete |
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
-| 08 | Extended CI and agent workflow integration | 08A acceptance pending |
+| 08 | Extended CI and agent workflow integration | 08A/08B accepted; 08C live acceptance pending |
 | 09 | Historical reporting and regression tests | Planned |
 | 10 | Native telemetry validation and read-only supervision API | Planned |
 | 11 | PHP KUZAI-AGENTS MONITOR installation | Planned |
@@ -198,5 +198,13 @@ Part of THE KUZ NETWORK / KUZLAB. Independent, self-hosted research and developm
 Open-source intent; licensing terms should be formalized in a dedicated LICENSE file before distribution.
 
 ---
+
+## **`STEP 08C Mini-Kuzai V86 integration`**
+
+- [08A public audit acceptance](reports/assistant-results/history/KUZAI-AGENTS-08A-PUBLIC-AUDIT-001.json) and [08B isolation regression](reports/assistant-results/history/KUZAI-AGENTS-08B-ISOLATION-REGRESSION-001.json) accepted; 11 successful tasks persisted.
+- Dedicated KUZ-MINI runtime profile: one read-only tool restricted to 11 numerical fields from the pinned [V86 historical report](https://github.com/Kusanagi8200/Mini-Kuzai/blob/main/reports/assistant-results/history/PHASE03-SMOLTALK-V86-CONTROLLED-SCIENTIFIC-REVIEW-001.json).
+- Root exports a fixed snapshot after Git blob and producer SHA-256 verification. No source repository access by the daemon, no BLIND, checkpoint, training or V87 action.
+- Historical controlled scientific report only; not a current project-state or final-closure assertion. Semantic validation and peak-memory observation remain incomplete in this report.
+- Live FHC2 acceptance pending.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
