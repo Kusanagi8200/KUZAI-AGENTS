@@ -1,24 +1,21 @@
 {
   "metrics": {
     "AGENTS_ACTIVE": 1,
-    "AGENT_TELEMETRY_PRESENT": 1,
-    "APACHE_ACTIVE": 1,
-    "BACKUP_DIR_PRESENT": 1,
-    "CODE_HASH_PASS": 1,
-    "CSS_FILES": 0,
-    "DB_INTEGRITY_PASS": 1,
-    "INVENTORY_PASS": 1,
-    "JSON_FILES": 0,
-    "JS_FILES": 0,
+    "APACHE_READ_PASS": 1,
+    "APACHE_WRITE_DENIED": 1,
+    "DB_PRIVATE_PASS": 1,
     "MODEL_ACTIVE": 1,
-    "MONITOR_PRESENT": 1,
-    "PHP_FILES": 3,
-    "SYSTEM_TELEMETRY_PRESENT": 1
+    "MONITOR_PASS": 1,
+    "PHP_PASS": 1,
+    "SCHEMA_PASS": 1,
+    "SNAPSHOT_FRESH": 1,
+    "TIMER_ACTIVE": 1,
+    "TIMER_ENABLED": 1
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "e0d2b27b9bf38237b36e2cae0308e86644bc6110037bfd863e548cb6fef73288",
+  "producer_sha256": "d1170f16e94dc790596b42899802413c1056eb2a8ce7e9edb281947aac11e2d3",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-09B-MONITOR-INVENTORY-002",
-  "timestamp_utc": "2026-12-20T20:29:54.977602+00:00"
+  "step_id": "KUZAI-AGENTS-09B-MONITOR-FINAL-001",
+  "timestamp_utc": "2026-12-20T20:48:32.062312+00:00"
 }
