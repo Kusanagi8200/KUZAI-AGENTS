@@ -118,7 +118,7 @@ def scientific_audit():
             pass
         events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=?",(batch,)).fetchall()
         requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=?",(batch,)).fetchone()[0]
-    return {"accepted":1,"answer_pass":answer_ok,"requests":requests,"tools":len(events),"batch_id":batch}
+    return {"accepted":1,"answer_pass":int(answer_ok and events==[(SCIENCE_TOOLS[0],"accepted")] and requests==2),"requests":requests,"tools":len(events),"batch_id":batch}
 
 def mini_audit():
     batch=uid()
