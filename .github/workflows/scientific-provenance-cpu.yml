@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'config/scientific_history_registry.json'
+      - 'core/agent_engine.py'
+      - 'tests/test_scientific_runtime.py'
       - 'tools/scientific_projection.py'
       - 'tools/export_scientific_history.py'
       - 'tests/test_scientific_export.py'
@@ -71,5 +73,8 @@ jobs:
               assert publish(data,dest)=="UNCHANGED"
               assert json.loads(dest.read_bytes())==data
               assert len(data["reports"])==5
+              from core.agent_engine import SCIENCE_SHA256
+              assert hashlib.sha256(dest.read_bytes()).hexdigest()==SCIENCE_SHA256
+              print("RUNTIME_DIGEST=PASS")
               print("REAL_EXPORT=PASS")
           PY
