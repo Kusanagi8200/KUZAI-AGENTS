@@ -13,6 +13,10 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/qwen35_budget_128_on.py": {"BUDGET_REQUESTED":2048,"BUDGET_OBSERVED":1,"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":8192,"VISIBLE_TOKENS":8192,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":4096,"FINISH_STOP":1,"ELAPSED_MS":450000},
+    "tools/public-audits/qwen35_budget_512_on.py": {"BUDGET_REQUESTED":2048,"BUDGET_OBSERVED":1,"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":8192,"VISIBLE_TOKENS":8192,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":4096,"FINISH_STOP":1,"ELAPSED_MS":450000},
+    "tools/public-audits/qwen35_budget_1024_on.py": {"BUDGET_REQUESTED":2048,"BUDGET_OBSERVED":1,"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":8192,"VISIBLE_TOKENS":8192,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":4096,"FINISH_STOP":1,"ELAPSED_MS":450000},
+    "tools/public-audits/qwen35_budget_2048_on.py": {"BUDGET_REQUESTED":2048,"BUDGET_OBSERVED":1,"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":8192,"VISIBLE_TOKENS":8192,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":4096,"FINISH_STOP":1,"ELAPSED_MS":450000},
     "tools/public-audits/qwen35_budget_options.py": {"PROCESS_UNIQUE":1,"HELP_PASS":1,"REASONING_BUDGET_OPTION":1,"REASONING_BUDGET_MESSAGE_OPTION":1,"REASONING_FORMAT_OPTION":1,"REASONING_OPTION":1},
     "tools/public-audits/qwen35_thinking_4096_on.py": {"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":16384,"VISIBLE_TOKENS":16384,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":8192,"FINISH_STOP":1,"ELAPSED_MS":450000},
     "tools/public-audits/qwen35_thinking_8192_on.py": {"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":16384,"VISIBLE_TOKENS":16384,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":8192,"FINISH_STOP":1,"ELAPSED_MS":450000},
@@ -139,7 +143,7 @@ def prepare_report(step, audit):
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
+        timeout=600 if audit in {"tools/public-audits/qwen35_budget_128_on.py", "tools/public-audits/qwen35_budget_512_on.py", "tools/public-audits/qwen35_budget_1024_on.py", "tools/public-audits/qwen35_budget_2048_on.py"} else 600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
         check=False,
     )
 
