@@ -1,20 +1,23 @@
 {
   "metrics": {
-    "API_PASS": 1,
-    "ARGUMENTS_PASS": 1,
-    "COMPLETION_TOKENS": 552,
-    "ELAPSED_MS": 14382,
-    "PROMPT_TOKENS": 862,
-    "REPEAT_PASS": 1,
-    "TOOL_CALL_PASS": 1,
-    "TOOL_RESULT_PASS": 1,
+    "CHAIN_PASS": 1,
+    "COMPLETION_TOKENS": 737,
+    "FINAL_RESULT_PASS": 1,
+    "FIRST_TOOL_PASS": 1,
+    "INVALID_ARGS_REJECTED": 1,
+    "LATENCY_1_MS": 6301,
+    "LATENCY_2_MS": 7235,
+    "LATENCY_3_MS": 5932,
+    "PROMPT_TOKENS": 993,
+    "REQUEST_COUNT": 3,
+    "SECOND_TOOL_PASS": 1,
     "UNKNOWN_TOOL_REJECTED": 1,
-    "USAGE_AVAILABLE": 4
+    "USAGE_AVAILABLE": 3
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "8f5e4a71edc5aa30e27f7799040c47d8c439ce12f4d44d509b3262359d5697b1",
+  "producer_sha256": "14e4a2f96ef725a8f420488536172a4c01ef641e1e89f8384e81bc8234b6bf82",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-05B-QWEN-TOOL-CALLING-001",
-  "timestamp_utc": "2026-12-20T16:08:32.716117+00:00"
+  "step_id": "KUZAI-AGENTS-05D-QWEN-MULTI-TOOLS-001",
+  "timestamp_utc": "2026-12-20T16:12:34.523867+00:00"
 }
