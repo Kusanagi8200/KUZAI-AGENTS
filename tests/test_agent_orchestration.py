@@ -82,3 +82,20 @@ class OrchestrationTests(unittest.TestCase):
             result=daemon.orchestrate()
         self.assertEqual((result["ci_pass"],result["fail_kind"]),(1,0))
         self.assertEqual(calls,[("get_public_audit","{}"),("get_mini_kuzai_v86","{}"),("add_numbers",'{"a":107,"b":36}')])
+
+    def test_ci_contract_rejections(self):
+        for kind, name, args in ((7,"add_numbers","not JSON"),
+                                 (8,"multiply_numbers",'{"a":107,"b":36}'),
+                                 (9,"add_numbers",'{"a":107,"b":37}'),
+                                 (9,"add_numbers",'{"a":107.0,"b":36}'),
+                                 (9,"add_numbers",'{"a":107,"b":36,"extra":1}')):
+            with self.subTest(kind=kind,name=name,args=args):
+                def stream(messages,tool_names):
+                    tool=tool_names[0]
+                    if messages[-1]["role"]=="tool":
+                        return {"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":{"get_public_audit":"8","get_mini_kuzai_v86":"107"}[tool]}}]}
+                    fn={"name":name,"arguments":args} if tool=="add_numbers" else {"name":tool,"arguments":"{}"}
+                    return {"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","content":"","tool_calls":[{"id":"call1","type":"function","function":fn}]}}]}
+                with tempfile.TemporaryDirectory() as tmp, patch.object(daemon,"DB",Path(tmp)/"agents.sqlite3"), patch.object(daemon,"read_public_audit",return_value=AUDIT), patch.object(daemon,"read_mini_kuzai",return_value=MINI), patch("core.agent_engine.read_public_audit",return_value=AUDIT), patch("core.agent_engine.read_mini_kuzai",return_value=MINI), patch.object(daemon,"stream_request",side_effect=stream):
+                    result=daemon.orchestrate()
+                self.assertEqual((result["fail_stage"],result["fail_kind"],result["ci_pass"]),(3,kind,0))
