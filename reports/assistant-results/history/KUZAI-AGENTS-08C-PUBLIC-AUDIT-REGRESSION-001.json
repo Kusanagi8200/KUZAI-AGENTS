@@ -1,0 +1,22 @@
+{
+  "metrics": {
+    "ANSWER_PASS": 1,
+    "ARGUMENT_REJECTION_PASS": 1,
+    "CODE_HASH_PASS": 1,
+    "MODEL_UNCHANGED": 1,
+    "PROFILE_DENIAL_PASS": 1,
+    "READ_TOOL_CALLS": 1,
+    "REQUESTS": 2,
+    "SNAPSHOT_PASS": 1,
+    "TOTAL_TOOL_CALLS": 1,
+    "TTFT_RECORDS": 2,
+    "UNKNOWN_TOOL_REJECTION_PASS": 1,
+    "USAGE_RECORDS": 2
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "9039327f257f44dff07b6b003aad40ddf193b5dc66740564e09edac88d1d45bf",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-08C-PUBLIC-AUDIT-REGRESSION-001",
+  "timestamp_utc": "2026-12-20T19:28:42.794139+00:00"
+}
