@@ -112,7 +112,7 @@ class Telemetry:
                  None if success else "REQUEST_FAILED"))
 
     def record_tool(self, request_id, name, started_ms, elapsed_ms, accepted):
-        safe_name = name if name in ("add_numbers", "multiply_numbers") else "UNKNOWN"
+        safe_name = name if name in ("add_numbers", "multiply_numbers", "get_public_audit") else "UNKNOWN"
         with self.db:
             self.db.execute("INSERT INTO tool_events VALUES (?,?,?,?,?,?)",
                             (uid(), request_id, safe_name, started_ms, elapsed_ms,

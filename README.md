@@ -10,7 +10,7 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ## **`Project status - 2026-12-20`**
 
-**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07A isolated systemd runtime accepted; STEP 07B recovery and maintenance under acceptance.**
+**STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A first controlled public-report reader under acceptance.**
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -129,6 +129,12 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - Root-side maintenance tool supports verification, consistent SQLite backup with SHA-256, isolated restore verification, explicit allowlisted code updates and a synthetic abandoned-task recovery test. Unit changes require separate review. No automatic upgrades or restoration over the live database.
 - Concurrent synthetic clients are tested for serialized execution and complete per-task attribution. The recovery canary creates no LLM request; no real inference is intentionally interrupted.
 
+## **`STEP 08A public-report reader`**
+
+- [STEP 07B live hardening audit](reports/assistant-results/history/KUZAI-AGENTS-07B-HARDENING-001.json): recovery, backup, isolated restore, serialized concurrent clients and 8 successful persistent tasks passed.
+- The first real read-only tool receives six allowlisted numeric fields from a fixed historical GOGIT report, copied by the trusted root exporter into a root-owned immutable snapshot. The model cannot select files, paths or arbitrary commands. The separate audit-only tool profile rejects arithmetic, shell and unexpected arguments.
+- This is a historical snapshot, not live GitHub CI access. Agent-side networking and privilege boundaries are unchanged.
+
 ## **`Native telemetry and PHP monitor`**
 
 Telemetry is a core engine requirement, not a later UI dependency. The planned PHP monitor will reuse the existing KUZ Monitor LLM dashboard after an inventory of its actual metrics and implementation.
@@ -151,8 +157,8 @@ Telemetry is a core engine requirement, not a later UI dependency. The planned P
 | 04 | GOGIT and CPU CI foundation | Complete |
 | 05 | Qwen structured tool-calling tests and production profile | Complete |
 | 06 | Telemetry schema and instrumented read-only agent prototype (synthetic tools) | Complete |
-| 07 | Unprivileged runtime, sandbox and security validation | 07A complete; 07B acceptance pending |
-| 08 | Extended CI and agent workflow integration | Planned |
+| 07 | Unprivileged runtime, sandbox and security validation | Complete |
+| 08 | Extended CI and agent workflow integration | 08A acceptance pending |
 | 09 | Historical reporting and regression tests | Planned |
 | 10 | Native telemetry validation and read-only supervision API | Planned |
 | 11 | PHP KUZAI-AGENTS MONITOR installation | Planned |

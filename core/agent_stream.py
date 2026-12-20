@@ -85,9 +85,9 @@ def read_stream(response, started_ns):
     return {"choices":[{"message":msg,"finish_reason":finish}], "usage":usage,
             "timings":timings,"_stream_metrics":{"ttft_ms":first,"first_visible_ms":visible}}
 
-def stream_request(messages):
+def stream_request(messages, tool_names=TOOL_NAMES):
     data=json.dumps({"model":MODEL,"messages":messages,
-        "tools":[tool_schema(n) for n in TOOL_NAMES],"temperature":0,"max_tokens":MAX_OUTPUT,
+        "tools":[tool_schema(n) for n in tool_names],"temperature":0,"max_tokens":MAX_OUTPUT,
         "chat_template_kwargs":{"enable_thinking":False},"stream":True,
         "stream_options":{"include_usage":True}}).encode()
     req=urllib.request.Request(URL,data=data,headers={"Content-Type":"application/json"})

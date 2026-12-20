@@ -1,6 +1,9 @@
-"""Bounded local agent loop. Only two pure synthetic tools, no shell or file tools."""
+"""Bounded local agent loop; explicit per-run tool allowlists, no shell or arbitrary file access."""
 import json
 import math
+import os
+import stat
+from pathlib import Path
 import time
 import urllib.request
 from core.agent_telemetry import now_ms, uid
@@ -12,8 +15,37 @@ MAX_OUTPUT = 512
 MAX_RESPONSE = 1_048_576
 MAX_INTEGER = 1_000_000
 TOOL_NAMES = ("add_numbers", "multiply_numbers")
+AUDIT_TOOLS = ("get_public_audit",)
+SNAPSHOT = Path("/opt/kuzai-agents/public-audit.json")
+AUDIT_KEYS = frozenset({"PERSISTED_SUCCESS_TASKS","REQUESTS","TOOLS","RECOVERY_PASS","SERIALIZATION_PASS","LIVE_DB_INTEGRITY"})
+
+def validate_snapshot(data):
+    if type(data) is not dict or set(data)!=AUDIT_KEYS:
+        raise ValueError("Invalid snapshot keys")
+    if any(type(v) is not int or not 0<=v<=1_000_000 for v in data.values()):
+        raise ValueError("Invalid snapshot values")
+    if any(data[k]!=1 for k in ("RECOVERY_PASS","SERIALIZATION_PASS","LIVE_DB_INTEGRITY")):
+        raise ValueError("Snapshot acceptance failed")
+    return data
+
+def read_public_audit():
+    fd=os.open(SNAPSHOT,os.O_RDONLY|os.O_NOFOLLOW)
+    with os.fdopen(fd,"rb") as stream:
+        st=os.fstat(stream.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_uid!=0 or st.st_mode & 0o022 or not 0<st.st_size<=4096:
+            raise ValueError("Untrusted snapshot")
+        data=stream.read(4097)
+    if len(data)>4096:
+        raise ValueError("Snapshot exceeds limit")
+    return validate_snapshot(json.loads(data,object_pairs_hook=unique_object))
 
 def tool_schema(name):
+    if name=="get_public_audit":
+        return {"type":"function","function":{"name":name,
+            "description":"Read the approved historical KUZAI-AGENTS runtime audit counters. No arguments.",
+            "parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
+    if name not in TOOL_NAMES:
+        raise ValueError("Unknown schema")
     return {"type":"function", "function":{
         "name":name, "description": "Add two integers" if name == "add_numbers" else "Multiply two integers",
         "parameters":{"type":"object", "properties":{k:{"type":"integer","minimum":-MAX_INTEGER,"maximum":MAX_INTEGER} for k in ("a","b")},
@@ -27,10 +59,14 @@ def unique_object(pairs):
         result[key] = value
     return result
 
-def dispatch(name, raw):
-    if name not in TOOL_NAMES or not isinstance(raw, str) or len(raw) > 1024:
+def dispatch(name, raw, allowed_tools=TOOL_NAMES):
+    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError("Tool rejected")
     args = json.loads(raw, object_pairs_hook=unique_object)
+    if name=="get_public_audit":
+        if type(args) is not dict or args:
+            raise ValueError("Audit tool accepts no arguments")
+        return json.dumps(read_public_audit(),sort_keys=True)
     if type(args) is not dict or set(args) != {"a","b"}:
         raise ValueError("Arguments rejected")
     if any(type(v) is not int or abs(v) > MAX_INTEGER for v in args.values()):
@@ -42,9 +78,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def request(messages):
+def request(messages, tool_names=TOOL_NAMES):
     data = json.dumps({"model":MODEL, "messages":messages,
-        "tools":[tool_schema(n) for n in TOOL_NAMES], "temperature":0, "max_tokens":MAX_OUTPUT,
+        "tools":[tool_schema(n) for n in tool_names], "temperature":0, "max_tokens":MAX_OUTPUT,
         "chat_template_kwargs":{"enable_thinking":False}, "stream":False}).encode()
     req = urllib.request.Request(URL,data=data,headers={"Content-Type":"application/json"})
     with urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect()).open(req, timeout=15) as response:
@@ -73,10 +109,13 @@ def timing_from(result):
     return (rate("prompt_per_second"),rate("predicted_per_second"))
 
 class AgentEngine:
-    def __init__(self, telemetry, transport=request, batch_id=None):
+    def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
-        self.transport = transport
         self.batch_id = batch_id
+        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS):
+            raise ValueError('Unapproved tool profile')
+        self.allowed_tools=tuple(allowed_tools)
+        self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport
 
     def run(self, agent_id, instruction, prompt):
         if any(not isinstance(s,str) or not s or len(s)>4096 for s in (instruction,prompt)):
@@ -137,7 +176,7 @@ class AgentEngine:
                     fn=call["function"]
                     name=fn["name"]
                     raw=fn["arguments"]
-                    value=dispatch(name,raw)
+                    value=dispatch(name,raw,self.allowed_tools)
                     seen.add(call_id)
                     accepted=True
                 finally:
