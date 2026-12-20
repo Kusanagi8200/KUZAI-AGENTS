@@ -13,6 +13,8 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/qwen35_thinking_4096_on.py": {"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":16384,"VISIBLE_TOKENS":16384,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":8192,"FINISH_STOP":1,"ELAPSED_MS":450000},
+    "tools/public-audits/qwen35_thinking_8192_on.py": {"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":16384,"VISIBLE_TOKENS":16384,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":8192,"FINISH_STOP":1,"ELAPSED_MS":450000},
     "tools/public-audits/qwen35_thinking_off.py": {"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":4096,"VISIBLE_TOKENS":4096,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":2048,"FINISH_STOP":1,"ELAPSED_MS":180000},
     "tools/public-audits/qwen35_thinking_on.py": {"API_PASS":1,"THINKING_ENABLED":1,"ANSWER_PASS":1,"REASONING_PRESENT":1,"REASONING_TOKENS_AVAILABLE":1,"REASONING_TOKENS":4096,"VISIBLE_TOKENS":4096,"VISIBLE_TOKENS_AVAILABLE":1,"PROMPT_TOKENS":65536,"COMPLETION_TOKENS":2048,"FINISH_STOP":1,"ELAPSED_MS":180000},
     "tools/public-audits/qwen35_thinking_tools.py": {"API_PASS":1,"TOOL_CALL_PASS":1,"ARGUMENTS_PASS":1,"TOOL_RESULT_PASS":1,"REPEAT_PASS":1,"UNKNOWN_TOOL_REJECTED":1,"PROMPT_TOKENS":400000,"COMPLETION_TOKENS":400000,"USAGE_AVAILABLE":4,"ELAPSED_MS":400000},
@@ -136,7 +138,7 @@ def prepare_report(step, audit):
         cwd=REPO,
         capture_output=True,
         text=True,
-        timeout=450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
+        timeout=600 if audit in {"tools/public-audits/qwen35_thinking_4096_on.py", "tools/public-audits/qwen35_thinking_8192_on.py"} else 450 if audit in {"tools/public-audits/qwen35_thinking_off.py", "tools/public-audits/qwen35_thinking_on.py", "tools/public-audits/qwen35_thinking_tools.py"} else 900 if audit in {"tools/public-audits/qwen35_context_8192.py", "tools/public-audits/qwen35_context_16384.py", "tools/public-audits/qwen35_context_32768.py", "tools/public-audits/qwen35_context_61440.py"} else 60,
         check=False,
     )
 
