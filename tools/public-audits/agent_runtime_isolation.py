@@ -18,6 +18,35 @@ DB=Path("/var/lib/kuzai-agents/agents.sqlite3")
 def systemctl(*args):
     return subprocess.check_output(["systemctl",*args],text=True,timeout=5).strip()
 
+def local_canary(probe,port=8080):
+    """Reuse the fixed listener safely; initiate close on the client side."""
+    m=dict(CANARY_BIND_PASS=0,CANARY_BIND_ERRNO=0,LOOPBACK_CANARY_CONTROL_PASS=0,
+           CANARY_CONTROL_ERRNO=0,NETWORK_RESTRICTION_PASS=0)
+    with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as canary:
+        canary.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+        try:
+            canary.bind(("127.0.0.2",port))
+        except OSError as exc:
+            m["CANARY_BIND_ERRNO"]=exc.errno or 0
+            return m
+        m["CANARY_BIND_PASS"]=1
+        canary.listen(2)
+        canary.settimeout(2)
+        try:
+            with socket.create_connection(canary.getsockname(),timeout=2) as root_client:
+                client,_=canary.accept()
+                with client:
+                    client.settimeout(2)
+                    root_client.shutdown(socket.SHUT_WR)
+                    if client.recv(1)!=b"":
+                        return m
+                m["LOOPBACK_CANARY_CONTROL_PASS"]=1
+        except OSError as exc:
+            m["CANARY_CONTROL_ERRNO"]=exc.errno or 0
+            return m
+        m["NETWORK_RESTRICTION_PASS"]=int(probe())
+    return m
+
 def main():
     m=dict(SERVICE_ACTIVE=0,SERVICE_ENABLED=0,ACCOUNT_PASS=0,MAINPID_PASS=0,
            NONROOT_PASS=0,NO_NEW_PRIVS_PASS=0,CAPABILITIES_EMPTY_PASS=0,
@@ -25,6 +54,7 @@ def main():
            CREDENTIAL_ENV_ABSENT=0,STATE_PRIVATE_PASS=0,SOCKET_PRIVATE_PASS=0,
            UNKNOWN_COMMAND_REJECTED=0,UNPRIVILEGED_PEER_REJECTED=0,
            LOOPBACK_CANARY_CONTROL_PASS=0,NETWORK_RESTRICTION_PASS=0,
+           CANARY_BIND_PASS=0,CANARY_BIND_ERRNO=0,CANARY_CONTROL_ERRNO=0,SELFTEST_STARTED=0,
            RESOURCE_LIMITS_PASS=0,MODEL_SERVICE_ACTIVE=0,DEPLOYED_CODE_HASH_PASS=0,UNIT_HASH_PASS=0,
            ANSWERS_PASS=0,TASKS=0,REQUESTS=0,TOOLS=0,USAGE_RECORDS=0,
            TTFT_RECORDS=0,DB_PERSISTENCE_PASS=0,DB_PRIVATE_PASS=0,DB_OWNER_PASS=0,
@@ -57,15 +87,7 @@ def main():
                     "/usr/bin/python3","-I","-B","-c",code],text=True,timeout=8).strip()
         m["UNPRIVILEGED_PEER_REJECTED"]=int(peer=="0")
         # A listener on a different loopback address, no external traffic.
-        with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as canary:
-            canary.bind(("127.0.0.2",8080))
-            canary.listen(2)
-            canary.settimeout(2)
-            with socket.create_connection(("127.0.0.2",8080),timeout=2):
-                client,_=canary.accept()
-                client.close()
-                m["LOOPBACK_CANARY_CONTROL_PASS"]=1
-            m["NETWORK_RESTRICTION_PASS"]=int(control("network-probe",timeout=5).get("blocked")==1)
+        m.update(local_canary(lambda:control("network-probe",timeout=5).get("blocked")==1))
         m["RESOURCE_LIMITS_PASS"]=int(
             systemctl("show",SERVICE,"-p","MemoryMax","--value")=="536870912"
             and systemctl("show",SERVICE,"-p","TasksMax","--value")=="32"
@@ -73,8 +95,9 @@ def main():
         if all(m[k] for k in ("SERVICE_ACTIVE","SERVICE_ENABLED","NONROOT_PASS","NO_NEW_PRIVS_PASS",
             "CAPABILITIES_EMPTY_PASS","ROOT_HIDDEN_PASS","CODE_READONLY_PASS","ETC_READONLY_PASS",
             "CREDENTIAL_ENV_ABSENT","STATE_PRIVATE_PASS","SOCKET_PRIVATE_PASS","MAINPID_PASS",
-            "UNKNOWN_COMMAND_REJECTED","UNPRIVILEGED_PEER_REJECTED","LOOPBACK_CANARY_CONTROL_PASS",
+            "UNKNOWN_COMMAND_REJECTED","UNPRIVILEGED_PEER_REJECTED","CANARY_BIND_PASS","LOOPBACK_CANARY_CONTROL_PASS",
             "NETWORK_RESTRICTION_PASS","RESOURCE_LIMITS_PASS","MODEL_SERVICE_ACTIVE","DEPLOYED_CODE_HASH_PASS","UNIT_HASH_PASS")):
+            m["SELFTEST_STARTED"]=1
             r=control("selftest",timeout=90)
             m["ANSWERS_PASS"]=int(r.get("answers")==2)
             m["TASKS"]=int(r.get("tasks",0))
