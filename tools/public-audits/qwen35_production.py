@@ -25,7 +25,7 @@ def main():
              OUTPUT_VISIBLE_PASS=0, OUTPUT_FINISH_LENGTH=0, OUTPUT_LIMIT_PASS=0,
              OUTPUT_PROMPT_TOKENS=0, OUTPUT_MS=0, OUTPUT_TOKENS_SEC_X100=0,
              GPU_SAMPLES=0, GPU_FREE_MIN_MIB=0, GPU_MARGIN_PASS=0,
-             HEALTH_AFTER_PASS=0)
+             HEALTH_AFTER_PASS=0, METRICS_ENDPOINT_PASS=0)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     def request(path, payload=None, timeout=10):
         body = json.dumps(payload).encode() if payload is not None else None
@@ -69,7 +69,9 @@ def main():
                     and args[args.index(k)+1] == v for k,v in expected.items()))
         m["MODEL_PASS"] = int(any(x.get("id") == MODEL for x in request("/v1/models")["data"]))
         m["CONTEXT_PASS"] = int(request("/props")["default_generation_settings"]["n_ctx"] == CONTEXT)
-        if all(m[k] for k in ("SERVICE_ACTIVE", "SERVICE_ENABLED", "PROFILE_PASS", "MODEL_PASS", "CONTEXT_PASS")):
+        with opener.open(BASE + "/metrics", timeout=5) as response:
+            m["METRICS_ENDPOINT_PASS"] = int(response.status == 200 and bool(response.read(4096)))
+        if all(m[k] for k in ("SERVICE_ACTIVE", "SERVICE_ENABLED", "PROFILE_PASS", "MODEL_PASS", "CONTEXT_PASS", "METRICS_ENDPOINT_PASS")):
             worker = threading.Thread(target=sample, daemon=True)
             worker.start()
             lines = [f"Archive record {i:06d}: routine inventory entry.\n" for i in range(TARGET)]
