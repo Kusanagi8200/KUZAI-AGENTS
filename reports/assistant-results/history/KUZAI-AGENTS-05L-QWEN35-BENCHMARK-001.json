@@ -1,0 +1,22 @@
+{
+  "metrics": {
+    "API_PASS": 1,
+    "COMPLETION_TOKENS": 15,
+    "ELAPSED_MS": 442,
+    "FINISH_LENGTH": 0,
+    "GENERATION_PASS": 1,
+    "GPU_FREE_MIB": 1951,
+    "GPU_TOTAL_MIB": 8151,
+    "GPU_USED_MIB": 5756,
+    "MODEL_PASS": 1,
+    "OUTPUT_TOKENS_PER_SEC_X100": 3394,
+    "PROMPT_TOKENS": 22,
+    "USAGE_AVAILABLE": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "cd6d0baaa364732f931b0c0c5cc1e9dda028b30b14f87035f3c66cc6bc6a0e20",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-05L-QWEN35-BENCHMARK-001",
+  "timestamp_utc": "2026-12-20T17:01:04.405158+00:00"
+}
