@@ -47,3 +47,37 @@ def layout(source):
     for old,new in anchors:
         source=replace(source,old,new)
     return source
+
+def collector(source):
+    if b'function collectActiveModel(' in source:
+        raise ValueError("Model discovery already installed")
+    source = replace(source,b'function collectLlmMetrics(): array',b"""function collectActiveModel(): ?string
+{
+    $curl = curl_init('http://127.0.0.1:8080/v1/models');
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT_MS => 300,
+        CURLOPT_TIMEOUT_MS => 800,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_PROXY => '',
+    ]);
+    $body = curl_exec($curl);
+    $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    curl_close($curl);
+    if (!is_string($body) || $status !== 200) return null;
+    $data = json_decode($body, true);
+    $id = $data['data'][0]['id'] ?? null;
+    return is_string($id) && strlen($id) <= 256 ? $id : null;
+}
+
+function collectLlmMetrics(): array""")
+    return replace(source,b"return ['available' => !in_array(null, $metrics, true), 'metrics' => $metrics];",b"return ['available' => !in_array(null, $metrics, true), 'metrics' => $metrics, 'model' => collectActiveModel()];")
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    mode, src, dest = sys.argv[1:]
+    transform = {"layout": layout, "collector": collector}[mode]
+    result = transform(Path(src).read_bytes())
+    with Path(dest).open("xb") as out:
+        out.write(result)
