@@ -1,0 +1,18 @@
+[Unit]
+Description=KUZAI agent telemetry snapshot
+[Service]
+Type=oneshot
+User=kuzai-agents
+Group=www-data
+ExecStart=/usr/bin/python3 -I -B /opt/kuzai-monitor-export/monitor_export.py --db /var/lib/kuzai-agents/agents.sqlite3 --output /var/lib/kuzai-monitor-export/snapshot.json
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ReadWritePaths=/var/lib/kuzai-monitor-export
+CapabilityBoundingSet=
+UMask=0027
+TimeoutStartSec=10
+MemoryMax=128M
+CPUQuota=25%

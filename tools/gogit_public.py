@@ -13,6 +13,7 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/monitor_final.py": {"TIMER_ACTIVE": 1, "TIMER_ENABLED": 1, "APACHE_READ_PASS": 1, "APACHE_WRITE_DENIED": 1, "DB_PRIVATE_PASS": 1, "SNAPSHOT_FRESH": 1, "SCHEMA_PASS": 1, "PHP_PASS": 1, "MODEL_ACTIVE": 1, "AGENTS_ACTIVE": 1, "MONITOR_PASS": 1},
     "tools/public-audits/monitor_inventory.py": {
         "MONITOR_PRESENT": 1, "BACKUP_DIR_PRESENT": 1,
         "PHP_FILES": 100000, "JS_FILES": 100000, "CSS_FILES": 100000, "JSON_FILES": 100000,
