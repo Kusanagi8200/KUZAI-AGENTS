@@ -40,6 +40,15 @@ def git(root, *args):
     return subprocess.check_output(["/usr/bin/git", "-C", str(root), *args], timeout=15)
 
 def exact_head(root, commit):
+    names = {MINI: "Mini-Kuzai", Path(__file__).resolve().parents[1]: "KUZAI-AGENTS"}
+    name = names.get(root)
+    if name is None:
+        return False
+    urls = {f"https://github.com/Kusanagi8200/{name}{suffix}".encode()
+            for suffix in ("", ".git")}
+    urls.add(f"git@github.com:Kusanagi8200/{name}.git".encode())
+    if git(root, "remote", "get-url", "--all", "origin").strip() not in urls:
+        return False
     return (git(root, "branch", "--show-current") == b"main\n"
             and not git(root, "status", "--porcelain")
             and git(root, "rev-parse", "HEAD").strip().decode("ascii") == commit
@@ -48,6 +57,12 @@ def exact_head(root, commit):
 
 def request_matches(step, digest, commit, root=MINI):
     rel = "automation/dev-flow/requests/" + step + "-start.json"
+    receipt = root / "automation/dev-flow/receipts" / (step + "-start.json")
+    if receipt.exists() or receipt.is_symlink():
+        return False
+    entry = git(root, "ls-tree", commit, "--", rel)
+    if not entry.startswith(b"100644 blob ") and not entry.startswith(b"100755 blob "):
+        return False
     raw = git(root, "show", commit + ":" + rel)
     if not 0 < len(raw) <= 4096 or hashlib.sha256(raw).hexdigest() != digest:
         return False
