@@ -8,7 +8,7 @@ Status: TECHNICAL COMPONENTS QUALIFIED; FULL AUTOMATIC CLOSURE NOT QUALIFIED.
 - [START F14 GOGIT](../reports/assistant-results/history/KUZAI-AGENTS-12-02F14-FINAL-001.json): START_RUNTIME_PASS=1; CPU CI run 50881552193. A real authorized START was not exercised; a fresh CI snapshot is required.
 - [PR #78](https://github.com/Kusanagi8200/KUZAI-AGENTS/pull/78): distinguish pre-publication conditions from closure gates.
 - [PR #79](https://github.com/Kusanagi8200/KUZAI-AGENTS/pull/79): exact Git request / receipt / report provenance. CPU CI run 50882864789 passed. Historical live qualification remains separate from synthetic tests.
-- [Mini-Kuzai_YOUTUBE PR #8](https://github.com/Kusanagi8200/Mini-Kuzai_YOUTUBE/pull/8): staged, not deployed. Read-only reconciliation, duplicate journal denial, bounded live GitHub comment inventory, direct YouTube evidence. Do not merge until activation is explicitly approved.
+- [Mini-Kuzai_YOUTUBE PR #8](https://github.com/Kusanagi8200/Mini-Kuzai_YOUTUBE/pull/8): merged at `e968dc56af78b2de29b4edaf61d62446ec2eed77`; FHC2 sync not yet proven. Read-only reconciliation, duplicate journal denial, bounded live GitHub comment inventory, direct YouTube evidence. The operator requested final installation; grouped FHC2 qualification is still required.
 
 ## Operator-reported live qualification
 
@@ -35,3 +35,11 @@ The current LinkedIn grant permits writes, not reading member posts through the 
 4. Production activation of the staged media changes and the integrated FINAL worker remains a separate approved action. No republication, START V87, training or BLIND access is authorized.
 
 Technical qualification is progress, not a declaration of full automatic FINAL readiness.
+
+## STEP 12-03E — runtime integration
+
+- START and FINAL use separate root-only authorization records, bound to exact request bytes, current source commit, and a maximum 900-second lifetime.
+- The gates refresh the CI snapshot through the existing backup-verifying exporter, after explicit request authorization. They collect the three existing read-only agent routes and require matching SQLite/MONITOR observations. No scientific calculation, training or BLIND access is authorized by either gate.
+- FINAL additionally checks committed START receipt ancestry, exact report/editorial provenance, absence of an existing FINAL receipt, and the reviewed GitHub publisher in dry-run mode. A missing, conflicting or stale proof blocks publication. The Mini-Kuzai worker enforces this root boundary before its publisher.
+- The integrated FHC2 GOGIT audit `tools/public-audits/step12_final_integration.py` checks both runtime phases, installed gate integrity, denial without authorization, no pending requests, V86 provenance, read-only media reconciliation and existing services. `INTEGRATION_PASS` is the technical result. `LINKEDIN_LIVE_HEADER_VERIFIED=0` and `FULL_AUTOMATIC_CLOSURE=0` remain explicit; GOGIT transport success does not imply either.
+- No real authorized START/FINAL publication is exercised during installation. Synthetic tests verify positive control paths without external mutation. A future real release needs its own operator authorization.
