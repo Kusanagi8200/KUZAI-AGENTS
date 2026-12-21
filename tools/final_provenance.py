@@ -124,7 +124,8 @@ def collect(step, request_digest, commit, *, read=read_blob, is_ancestor=ancesto
         if head(commit) is not True:
             return None
         return {"source_commit":commit,"request_sha256":request_digest,
-                "start_source_commit":source,"report_sha256":digest(report_raw)}
+                "start_source_commit":source,"report_sha256":digest(report_raw),
+                "report_path":report_path,"discussion_url":receipt["github_url"]}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError,
             RecursionError, subprocess.SubprocessError):
         return None
