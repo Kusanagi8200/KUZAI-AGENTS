@@ -85,15 +85,13 @@ AGENT_PID=$(systemctl show kuzai-agents.service -p MainPID --value)
 test "$AGENT_PID" -gt 0
 
 rollback_monitor() {
-    trap - ERR
     if (
-        set -e
-        cd "$B"
-        sha256sum --strict -c SHA256SUMS
-        STAGE=$(mktemp /opt/kuzai-monitor-export/.rollback-XXXXXX)
-        install -o root -g root -m 0644 "$B/${M#/}" "$STAGE"
-        cmp "$B/${M#/}" "$STAGE"
-        mv -T "$STAGE" "$M"
+        cd "$B" &&
+        sha256sum --strict -c SHA256SUMS &&
+        STAGE=$(mktemp /opt/kuzai-monitor-export/.rollback-XXXXXX) &&
+        install -o root -g root -m 0644 "$B/${M#/}" "$STAGE" &&
+        cmp "$B/${M#/}" "$STAGE" &&
+        mv -T "$STAGE" "$M" &&
         systemctl start kuzai-monitor-export.service
     ); then
         echo 'MONITOR_ROLLBACK=PASS'
@@ -103,20 +101,29 @@ rollback_monitor() {
     exit 1
 }
 
-trap rollback_monitor ERR
-STAGE=$(mktemp /opt/kuzai-monitor-export/.update-XXXXXX)
-install -o root -g root -m 0644 tools/monitor_export.py "$STAGE"
-cmp tools/monitor_export.py "$STAGE"
-mv -T "$STAGE" "$M"
-systemctl start kuzai-monitor-export.service
-cmp tools/monitor_export.py "$M"
-RESULT=$(python3 -B tools/public-audits/monitor_final.py)
-printf '%s\n' "$RESULT"
-grep -qx 'MONITOR_PASS=1' <<< "$RESULT"
-PAGE=$(curl -fsS --max-time 10 http://127.0.0.1/KUZAI-MONITOR/)
-[[ "$PAGE" == *'<title>KUZAI-MONITOR</title>'* ]]
-echo 'MONITOR_HTTP=PASS'
-trap - ERR
+update_monitor() {
+    local stage result page
+    stage=$(mktemp /opt/kuzai-monitor-export/.update-XXXXXX) || return 1
+    if ! (
+        install -o root -g root -m 0644 tools/monitor_export.py "$stage" &&
+        cmp tools/monitor_export.py "$stage" &&
+        mv -T "$stage" "$M"
+    ); then
+        rm -f "$stage"
+        return 1
+    fi
+    systemctl start kuzai-monitor-export.service || return 1
+    cmp tools/monitor_export.py "$M" || return 1
+    result=$(python3 -B tools/public-audits/monitor_final.py) || return 1
+    printf '%s\n' "$result"
+    grep -qx 'MONITOR_PASS=1' <<< "$result" || return 1
+    page=$(curl -fsS --max-time 10 http://127.0.0.1/KUZAI-MONITOR/) || return 1
+    [[ "$page" == *'<title>KUZAI-MONITOR</title>'* ]] || return 1
+    echo 'MONITOR_HTTP=PASS'
+}
+if ! update_monitor; then
+    rollback_monitor
+fi
 
 # Refresh immediately before qualification; no periodic collector or agent credentials.
 verify_collection
