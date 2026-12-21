@@ -1,4 +1,4 @@
-"""Design-only CI status registry invariants; no live network calls."""
+"""CI status registry invariants; no live network calls."""
 import json
 import unittest
 from pathlib import Path
@@ -12,10 +12,10 @@ class CIStatusDesignTest(unittest.TestCase):
     def setUp(self):
         self.registry = json.loads((ROOT / "config/ci_status_registry.json").read_text())
 
-    def test_inactive_and_fixed_transport(self):
+    def test_profile_and_fixed_transport(self):
         r = self.registry
         self.assertEqual(r["schema_version"], 1)
-        self.assertEqual(r["stage"], "DESIGN_ONLY")
+        self.assertEqual(r["stage"], "RUNTIME_PROFILE_IMPLEMENTED")
         self.assertEqual(r["transport"], {
             "method": "GET", "host": "api.github.com",
             "path_template": "/repos/{repository}/actions/runs",
@@ -26,6 +26,7 @@ class CIStatusDesignTest(unittest.TestCase):
         self.assertEqual(r["snapshot"], {"max_age_seconds": 300, "max_bytes": 32768})
         self.assertNotIn("get_github_ci_status", agent_engine.TOOL_NAMES)
         self.assertNotIn("get_github_ci_status", agent_engine.CI_ADD_TOOLS)
+        self.assertEqual(agent_engine.CI_STATUS_TOOLS, ("get_github_ci_status",))
 
     def test_exact_repository_and_workflow_scope(self):
         self.assertEqual(self.registry["repositories"], {
