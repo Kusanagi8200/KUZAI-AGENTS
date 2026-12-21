@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A/10B/10C accepted; 10D-01/02 CPU validated; 10D-03 profile under qualification |
+| 10 | Extended read-only agent tools | 10A/10B/10C accepted; 10D-01/02/03 CPU validated; 10D-04 integration under qualification |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -239,6 +239,7 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - Historical projection only, not current project state or a new scientific execution; V85 technical-only closure and V86 telemetry reserve remain preserved. No raw datasets, BLIND, training, checkpoint access or V87 start.
 - [STEP 10D-01 inventory and design](docs/STEP-10D-PLAN.md): four active public CPU workflows, five fixed observations, inactive registry and proposed isolated KUZ-CI status profile. No live runtime deployment or V87 start.
 - STEP 10D-02 adds a standalone anonymous HTTPS collector, strict read-only projection and SHA-256 backed atomic snapshot publication. CPU qualification is independent of the model; FHC2 execution remains a separate gate.
-- STEP 10D-03 implements a dedicated KUZ-CI profile with `get_github_ci_status` only, fixed-path root-owned fresh snapshot validation, and root-only synthetic status audit. Existing service configuration is unchanged; MONITOR and GOGIT integration follows in 10D-04.
+- STEP 10D-03 implements a dedicated KUZ-CI profile with `get_github_ci_status` only, fixed-path root-owned fresh snapshot validation, and root-only synthetic status audit. Existing service configuration is unchanged.
+- STEP 10D-04 adds named-tool MONITOR telemetry and ten numeric GOGIT qualification gates, including unchanged model and agent PIDs during the audit. Guarded grouped FHC2 procedure is `tools/qualify_ci_status.sh`; live execution requires an approved main commit and separate authorization.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
