@@ -1,6 +1,6 @@
 # **`STEP 10E - Cross-profile qualification and monitor telemetry`**
 
-Status: 10E-01 source inventory reviewed; FHC2 inventory report pending. 10E-02 CPU qualification submitted for review. V87 remains paused.
+Status: 10E-01 source inventory reviewed; FHC2 inventory report pending. 10E-02 CPU qualification accepted and merged; 10E-03 MONITOR CPU review in progress. V87 remains paused.
 
 ## **`Accepted evidence`**
 
@@ -16,6 +16,14 @@ The last published GOGIT result is 10D-CI-RUNTIME-001. An installed 10E-01 FHC2 
 Legacy readers reject unstable file metadata, invalid UTF-8, duplicate JSON keys and nonstandard JSON constants. Historical evidence is not subject to the live CI projection age limit. No permissions, network access or runtime operation are added.
 
 The consolidated CPU test uses synthetic model replies, mocked fixed readers and a temporary SQLite database: 8 authorized identity/profile pairs, 13 forbidden pairs, 17 successful requests and 9 accepted tool calls in one batch, with exact MONITOR per-task counts. Separate cases check invalid profiles, foreign tools, missing snapshots, a simulated timeout, stale/future CI data, legacy file trust, and telemetry privacy. The existing real provenance and snapshot qualification tests remain independent. CPU success does not substitute for the FHC2 runtime gates.
+
+## **`10E-03 MONITOR boundary and display`**
+
+The PHP collector previously returned the entire decoded snapshot after a minimal schema/age check. It now requires the existing exact schema version 1 and bounded metadata fields, typed values, approved agent/tool/status enums, opaque task/batch identifiers, unique tasks/turns, and matching tool request turns. Any unexpected structure, stale/future generation time, invalid identifier, unlisted text or oversized payload fails closed. No task prompts, responses, raw CI data or credentials are accepted. Output remains metadata-only; no SQLite access is introduced in Apache.
+
+The renderer shows MONITOR snapshot age, distinct historical projection labels, local arithmetic, and observed CI status with present source freshness unknown and no inference about HEAD. Tool acceptance is not upstream PASS; unknown tools are explicitly unclassified. No per-agent GPU attribution, additional privileges, refresh or inference. Existing snapshot schema and SQLite exporter are unchanged. The renderer upgrade helper requires an exact previous renderer and single existing call site, leaves unrelated page bytes untouched, and refuses changed or already-upgraded input.
+
+The CPU workflow requires PHP CLI and Node, validates syntax and exercises the real SQLite exporter through PHP and JavaScript with fresh, stale, future, malformed, oversized and unexpected-field cases, rejected/UNKNOWN labels and deterministic upgrade. FHC2 deployment, SHA-256 backups, installed inventory and real qualification are reserved for 10E-04.
 
 ## **`Proposed sequence`**
 
