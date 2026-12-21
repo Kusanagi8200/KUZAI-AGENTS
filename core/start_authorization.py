@@ -5,7 +5,9 @@ FIELDS = frozenset(("schema_version", "command", "step", "request_sha256",
                     "source_commit", "issued_at", "expires_at",
                     "training", "blind_access"))
 
-def authorized(record, step, digest, commit, now):
+def authorized(record, step, digest, commit, now, *, command="START-DEV-FLOW"):
+    if command not in ("START-DEV-FLOW", "FINAL-DEV-FLOW"):
+        return False
     if type(record) is not dict or set(record) != FIELDS:
         return False
     if type(record["schema_version"]) is not int or record["schema_version"] != 1:
@@ -14,7 +16,7 @@ def authorized(record, step, digest, commit, now):
                            (digest, r"[0-9a-f]{64}"), (commit, r"[0-9a-f]{40}")):
         if type(value) is not str or not re.fullmatch(pattern, value):
             return False
-    if (record["command"] != "START-DEV-FLOW" or record["step"] != step
+    if (record["command"] != command or record["step"] != step
             or record["request_sha256"] != digest or record["source_commit"] != commit
             or record["training"] is not False or record["blind_access"] is not False):
         return False

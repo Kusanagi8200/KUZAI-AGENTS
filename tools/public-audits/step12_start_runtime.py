@@ -29,7 +29,9 @@ def head(root):
         raise ValueError("Repository not synchronized")
     return sha
 
-def qualify():
+def qualify(phase="START-DEV-FLOW", *, return_evidence=False):
+    if phase not in ("START-DEV-FLOW", "FINAL-DEV-FLOW"):
+        return False
     if os.geteuid()!=0 or socket.gethostname().split(".")[0]!="fhc2":
         return False
     agents,mini=head(ROOT),head(MINI)
@@ -37,12 +39,13 @@ def qualify():
     if min(model,agent)<=0 or not ci.health_ok(control("health",timeout=10)) or not ci.monitor_isolation():
         return False
     def observe():
-        return collect("START-DEV-FLOW",control,lambda:snapshot(ci.DB),ci.read_monitor,
+        return collect(phase,control,lambda:snapshot(ci.DB),ci.read_monitor,
                        lambda:time.time_ns()//1000000,time.sleep,read_github_ci_status)
-    result=collect_start_evidence(mini,agents,read_github_ci_status,observe,time.time)
-    return (result is not None and head(ROOT)==agents and head(MINI)==mini
+    result=collect_start_evidence(mini,agents,read_github_ci_status,observe,time.time,phase=phase)
+    ok = (result is not None and head(ROOT)==agents and head(MINI)==mini
             and ci.pid("llama-server-a.service")==model and ci.pid("kuzai-agents.service")==agent
             and ci.health_ok(control("health",timeout=10)) and ci.monitor_isolation())
+    return (result if ok else None) if return_evidence else ok
 
 if __name__=="__main__":
     try:
