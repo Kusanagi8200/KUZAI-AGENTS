@@ -50,6 +50,26 @@ MINI_ZERO = MINI_KEYS - {"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLIC
 SNAPSHOT = Path("/opt/kuzai-agents/public-audit.json")
 AUDIT_KEYS = frozenset({"PERSISTED_SUCCESS_TASKS","REQUESTS","TOOLS","RECOVERY_PASS","SERIALIZATION_PASS","LIVE_DB_INTEGRITY"})
 
+# The shared arithmetic profile is retained for the root-only synthetic
+# qualification of KUZ-AUDIT and KUZ-CI. All other profiles bind one identity.
+PROFILE_AGENTS = {
+    TOOL_NAMES: frozenset(("KUZ-AUDIT", "KUZ-CI")),
+    CI_ADD_TOOLS: frozenset(("KUZ-CI",)),
+    AUDIT_TOOLS: frozenset(("KUZ-AUDIT",)),
+    MINI_TOOLS: frozenset(("KUZ-MINI",)),
+    GOGIT_TOOLS: frozenset(("KUZ-AUDIT",)),
+    SCIENCE_TOOLS: frozenset(("KUZ-MINI",)),
+    CI_STATUS_TOOLS: frozenset(("KUZ-CI",)),
+}
+
+def checked_profile(allowed_tools):
+    if type(allowed_tools) not in (tuple, list) or any(type(name) is not str for name in allowed_tools):
+        raise ValueError("Unapproved tool profile")
+    profile = tuple(allowed_tools)
+    if profile not in PROFILE_AGENTS:
+        raise ValueError("Unapproved tool profile")
+    return profile
+
 def validate_snapshot(data):
     if type(data) is not dict or set(data)!=AUDIT_KEYS:
         raise ValueError("Invalid snapshot keys")
@@ -75,9 +95,15 @@ def read_snapshot(path,validator):
         if not stat.S_ISREG(st.st_mode) or st.st_uid!=0 or st.st_mode & 0o022 or not 0<st.st_size<=4096:
             raise ValueError("Untrusted snapshot")
         data=stream.read(4097)
-    if len(data)>4096:
-        raise ValueError("Snapshot exceeds limit")
-    return validator(json.loads(data,object_pairs_hook=unique_object))
+        after=os.fstat(stream.fileno())
+        if len(data)!=st.st_size or any(getattr(after,k)!=getattr(st,k) for k in
+                ("st_size","st_mtime_ns","st_ctime_ns","st_uid","st_gid","st_mode")):
+            raise ValueError("Snapshot changed during read")
+    try:
+        return validator(json.loads(data.decode("utf-8"),object_pairs_hook=unique_object,
+                                    parse_constant=invalid_ci_constant))
+    except RecursionError as exc:
+        raise ValueError("Invalid snapshot JSON") from exc
 
 def read_public_audit():
     return read_snapshot(SNAPSHOT,validate_snapshot)
@@ -226,9 +252,13 @@ def unique_object(pairs):
     return result
 
 def dispatch(name, raw, allowed_tools=TOOL_NAMES):
-    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS+GOGIT_TOOLS+SCIENCE_TOOLS+CI_STATUS_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
+    allowed_tools = checked_profile(allowed_tools)
+    if type(name) is not str or name not in allowed_tools or not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError("Tool rejected")
-    args = json.loads(raw, object_pairs_hook=unique_object)
+    try:
+        args = json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_ci_constant)
+    except RecursionError as exc:
+        raise ValueError("Invalid tool arguments") from exc
     if name in CI_STATUS_TOOLS:
         if tuple(allowed_tools) != CI_STATUS_TOOLS or type(args) is not dict or args:
             raise ValueError("CI status tool accepts only its isolated profile and empty arguments")
@@ -290,20 +320,14 @@ class AgentEngine:
     def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
         self.batch_id = batch_id
-        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS,GOGIT_TOOLS,SCIENCE_TOOLS,CI_STATUS_TOOLS):
-            raise ValueError('Unapproved tool profile')
-        self.allowed_tools=tuple(allowed_tools)
+        self.allowed_tools=checked_profile(allowed_tools)
         self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport
 
     def run(self, agent_id, instruction, prompt):
         if any(not isinstance(s,str) or not s or len(s)>4096 for s in (instruction,prompt)):
             raise ValueError("Prompt bound exceeded")
-        if self.allowed_tools == GOGIT_TOOLS and agent_id != "KUZ-AUDIT":
-            raise ValueError("GOGIT identity denied")
-        if self.allowed_tools == CI_STATUS_TOOLS and agent_id != "KUZ-CI":
-            raise ValueError("CI status identity denied")
-        if self.allowed_tools == SCIENCE_TOOLS and agent_id != "KUZ-MINI":
-            raise ValueError("Scientific identity denied")
+        if type(agent_id) is not str or agent_id not in PROFILE_AGENTS[self.allowed_tools]:
+            raise ValueError("Agent identity denied for tool profile")
         task = self.telemetry.start_task(agent_id,self.batch_id)
         success = False
         messages = [{"role":"system","content":instruction},{"role":"user","content":prompt}]
