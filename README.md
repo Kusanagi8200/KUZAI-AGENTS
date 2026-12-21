@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A/10B/10C/10D accepted; 10E planned |
+| 10 | Extended read-only agent tools | 10A/10B/10C/10D/10E accepted |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -246,6 +246,12 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 - [Live CI status runtime qualification](reports/assistant-results/history/KUZAI-AGENTS-10D-CI-RUNTIME-001.json): 10/10 PASS on 2026-12-21. Fresh anonymous public observations from both repositories, bounded KUZ-CI tool answer, exact matching MONITOR batch and isolation, unchanged agent/model PIDs during qualification.
 - Status is a bounded observation, not current HEAD, a general CI success assertion or authorization to execute workflows. UNKNOWN is never PASS. No periodic refresh timer or agent credentials; snapshot expires after 300 seconds.
-- [STEP 10E plan](docs/STEP-10E-PLAN.md): cross-profile qualification and monitor telemetry, planned only. V87 remains paused.
+- [STEP 10E plan](docs/STEP-10E-PLAN.md): cross-profile qualification and monitor telemetry, accepted. V87 remains paused.
+
+## **`STEP 10E acceptance and STEP 10 closure`**
+
+- [Live FHC2 qualification](reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json): 18/18 PASS on 2026-12-21; CPU CI #191 passed after publication.
+- Verified backup files, isolated SQLite restore, runtime code hashes, profile denial, exact request/tool/task counts, MONITOR batch and HTTP, isolation and unchanged model PID during qualification.
+- STEP 10 technically accepted. STEP 11 remains planned and not started; V87 remains paused. No training or BLIND access authorized.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
