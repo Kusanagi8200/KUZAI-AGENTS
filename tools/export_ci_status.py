@@ -3,6 +3,7 @@ import fcntl
 import hashlib
 import http.client
 import os
+import re
 import signal
 import socket
 import ssl
@@ -27,8 +28,10 @@ def timed_out(_signum, _frame):
     raise TimeoutError("CI acquisition deadline")
 
 
-def fetch(key):
+def fetch(key, *, mini_sha=None):
     need(type(key) is str and key in REPOSITORIES)
+    if mini_sha is not None:
+        need(key == "Mini-Kuzai" and type(mini_sha) is str and re.fullmatch(r"[0-9a-f]{40}", mini_sha))
     timeout = TRANSPORT["timeout_seconds"]
     limit = TRANSPORT["max_response_bytes"]
     # Standalone Linux main thread only. Bound the total call as well as socket I/O.
@@ -42,6 +45,8 @@ def fetch(key):
         conn = http.client.HTTPSConnection(TRANSPORT["host"], port=443,
                                            timeout=timeout, context=context)
         path = "/repos/" + REPOSITORIES[key] + "/actions/runs?per_page=30&page=1"
+        if mini_sha is not None:
+            path = "/repos/" + REPOSITORIES[key] + "/actions/workflows/462838831/runs?branch=main&event=push&head_sha=" + mini_sha + "&per_page=30&page=1"
         conn.request("GET", path, headers=HEADERS.copy())
         response = conn.getresponse()
         need(response.status == 200)
