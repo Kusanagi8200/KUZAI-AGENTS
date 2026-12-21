@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "stage": "DESIGN_ONLY",
+  "stage": "RUNTIME_PROFILE_IMPLEMENTED",
   "transport": {
     "method": "GET",
     "host": "api.github.com",
