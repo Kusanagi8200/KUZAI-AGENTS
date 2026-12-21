@@ -14,12 +14,12 @@ def exact_mini_proof(raw, expected_sha, now):
         need(type(page) is dict and type(page.get("workflow_runs")) is list)
         runs = page["workflow_runs"]
         need(len(runs) <= TRANSPORT["per_page"])
-        need(type(page.get("total_count")) is int and page["total_count"] >= len(runs))
+        need(type(page.get("total_count")) is int and page["total_count"] == len(runs))
         selected = []
         for run in runs:
             need(type(run) is dict)
             if run.get("workflow_id") != SPEC[2] or run.get("head_sha") != expected_sha:
-                continue
+                raise ValueError("Unexpected run in exact query")
             need(run.get("event") == "push" and run.get("head_branch") == "main")
             need(run.get("path") == SPEC[3])
             for key in ("repository", "head_repository"):

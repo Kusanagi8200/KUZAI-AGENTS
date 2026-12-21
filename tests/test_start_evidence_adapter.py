@@ -16,6 +16,7 @@ class StartEvidenceTest(unittest.TestCase):
             self.assertEqual(result["mini_ci"],{"run_id":1})
             self.assertNotIn("phase_authorized",result)
             self.assertEqual(acquire.call_count,2)
+            acquire.assert_called_with("Mini-Kuzai", mini_sha="a"*40)
             ci.return_value=False
             observe.reset_mock()
             self.assertIsNone(collect())
