@@ -8,11 +8,11 @@
 | KUZ-MINI | get_mini_kuzai_v86 | Empty object | Fixed root-owned historical V86 snapshot |
 | KUZ-AUDIT GOGIT | get_gogit_monitor | Empty object | Fixed root-owned historical GOGIT projection |
 | KUZ-MINI scientific | get_mini_kuzai_scientific_history | Empty object | Fixed root-owned five-report scientific projection |
-| KUZ-CI arithmetic | add_numbers, multiply_numbers | Two bounded integers | Pure computation |
+| KUZ-AUDIT / KUZ-CI synthetic arithmetic | add_numbers, multiply_numbers | Two bounded integers | Pure computation |
 | KUZ-CI orchestration | add_numbers | Two bounded integers | Pure computation |
 | KUZ-CI status (qualified) | get_github_ci_status | Empty object | Fixed root-owned CI snapshot, maximum age 300 seconds |
 
-The current engine accepts explicit profiles; identity-to-profile enforcement must be tested at the daemon boundary. No dynamic GitHub access exists.
+The engine accepts only exact approved profiles and binds every profile to its approved agent identity before telemetry or inference. The shared arithmetic profile preserves the existing root-only synthetic qualification. Daemon routes remain independently restricted. No dynamic GitHub access exists.
 
 ## **`Security policy`**
 
@@ -30,6 +30,6 @@ The dedicated KUZ-MINI scientific profile reads five allowlisted V84–V86 histo
 
 [Live CI status qualification](../reports/assistant-results/history/KUZAI-AGENTS-10D-CI-RUNTIME-001.json) passed all ten criteria. The dedicated KUZ-CI status profile reads only the fixed fresh snapshot from an external anonymous collector; no direct GitHub access, credentials, refresh or dispatch by the agent. UNKNOWN is never PASS. Existing profiles remain unchanged.
 
-[STEP 10E](STEP-10E-PLAN.md) cross-profile qualification and monitor telemetry is planned, not started. V87 remains paused.
+[STEP 10E](STEP-10E-PLAN.md) cross-profile qualification and monitor telemetry is in progress; installed FHC2 inventory and runtime qualification remain pending. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
