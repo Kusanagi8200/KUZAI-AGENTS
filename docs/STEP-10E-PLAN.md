@@ -1,6 +1,6 @@
 # **`STEP 10E - Cross-profile qualification and monitor telemetry`**
 
-Status: 10E-01 source inventory reviewed; FHC2 inventory report pending. 10E-02 CPU qualification accepted and merged; 10E-03 MONITOR CPU review in progress. V87 remains paused.
+Status: 10E-01 source inventory reviewed; FHC2 inventory report pending. 10E-02 CPU qualification accepted and merged; 10E-03 MONITOR CPU accepted and merged; 10E-04 deployment tooling submitted for CPU review, FHC2 execution pending. V87 remains paused.
 
 ## **`Accepted evidence`**
 
@@ -24,6 +24,18 @@ The PHP collector previously returned the entire decoded snapshot after a minima
 The renderer shows MONITOR snapshot age, distinct historical projection labels, local arithmetic, and observed CI status with present source freshness unknown and no inference about HEAD. Tool acceptance is not upstream PASS; unknown tools are explicitly unclassified. No per-agent GPU attribution, additional privileges, refresh or inference. Existing snapshot schema and SQLite exporter are unchanged. The renderer upgrade helper requires an exact previous renderer and single existing call site, leaves unrelated page bytes untouched, and refuses changed or already-upgraded input.
 
 The CPU workflow requires PHP CLI and Node, validates syntax and exercises the real SQLite exporter through PHP and JavaScript with fresh, stale, future, malformed, oversized and unexpected-field cases, rejected/UNKNOWN labels and deterministic upgrade. FHC2 deployment, SHA-256 backups, installed inventory and real qualification are reserved for 10E-04.
+
+## **`10E-04 grouped deployment and live qualification`**
+
+The root-only FHC2 deployment entry point is `python3 -B tools/cross_profile_deploy.py --approved <reviewed-main-commit>`. It requires a clean synchronized main, the exact approved earlier installed runtime and renderer, matching systemd units, an active model and agent, idle tasks, private SQLite integrity, existing historical snapshots, Apache isolation and HTTP. Unknown installed modifications stop the procedure before deployment.
+
+A timestamped private backup includes all existing runtime code, MONITOR exporter, index, PHP collector, CI projection and an online SQLite backup; all files and the deployment receipt are covered by SHA-256. The isolated SQLite restore is verified before writes and again in the audit. Only the agent service is stopped and started for the engine update; the model, Apache and exporter timer are not restarted. The new renderer replaces only exact old bytes. The manual anonymous CI projection is refreshed once before the audit.
+
+The audit reuses five existing root-only control routes, CI first for freshness: ci-status-audit, selftest, orchestrate, gogit-audit and science-audit. They cover eight identity/profile pairs, all seven tool names, 17 requests and nine accepted tool calls. Each returned batch is checked against the real SQLite projection and fresh MONITOR, with exact agent, time, turn, name and status matches. PHP availability, HTTP, sandbox and model/agent process invariants are verified. No raw replies or identifiers appear in the report.
+
+The numeric GOGIT audit publishes `KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001` with 18 required boolean indicators. Any failed indicator or publication error stops deployment and attempts rollback using the verified backup; live SQLite is never overwritten, preserving all telemetry. A still-running task blocks immediate rollback; once idle, an authorized administrator may run `python3 -B tools/cross_profile_deploy.py --rollback /root/KUZAI-AGENTS-backups/<exact-backup>`. After a publication error verify Git status and remote history before retrying; never overwrite an existing report. A stale historical CI snapshot restored during rollback is not evidence of fresh CI status.
+
+No FHC2 execution or final closure is implied by CPU tests. Do not run competing maintenance or agent qualification during the transaction. No V87, training, BLIND access, llama.cpp restart or changes to model configuration.
 
 ## **`Proposed sequence`**
 
