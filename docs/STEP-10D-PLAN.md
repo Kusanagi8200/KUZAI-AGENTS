@@ -1,6 +1,6 @@
 # **`STEP 10D-01 - Read-only CI status inventory and design`**
 
-Status: design inventory only. No live collector, daemon tool, timer, service change or CI dispatch is implemented by this step.
+Status: 10D-01 design accepted; 10D-02 standalone implementation under CPU qualification. No collector has been run on FHC2. No daemon tool, timer, service change or CI dispatch exists.
 
 ## **`Verified starting point`**
 
@@ -32,6 +32,13 @@ Publish a bounded (32 KiB maximum) root-owned 0644 snapshot in a protected code 
 A new isolated KUZ-CI status profile would expose only get_github_ci_status with the empty object as its entire input. No arbitrary selection or refresh capability, no HTTP client, credentials, local GitHub CLI, shell, action dispatch, cancellation, rerun, approval or write. KUZ-AUDIT, KUZ-MINI and existing KUZ-CI arithmetic/orchestration profiles remain unchanged. Root-only administrative socket command and bounded synthetic qualification are later steps; no proposed tool is currently callable.
 
 The new design explicitly excludes all scientific execution workflows, V87, training, BLIND, checkpoint access and private repositories. Public status evidence must not authorize any future execution.
+
+## **`STEP 10D-02 implementation`**
+
+- `tools/ci_status_projection.py`: fixed registry contract, strict duplicate-free JSON, bounded timestamps and IDs, workflow/event scoping, deterministic selection, minimized snapshot and freshness validation. Unsupported states are UNKNOWN; known status and conclusion are normalized to fixed enums or null, never copied as free text.
+- `tools/export_ci_status.py`: standalone root/FHC2-only entry point; fixed direct HTTPS GET without proxy handling, credentials or redirects, system CA bundle, total acquisition deadline per request. A failed acquisition or malformed response publishes all UNKNOWN with collection_status ERROR and exits nonzero; no previous PASS is refreshed. An OK collection can still include UNKNOWN observations and is not an assertion that CI passed.
+- Proposed snapshot path is `/opt/kuzai-agents/github-ci-status.json`. Same-directory atomic replacement, private lock, fsync, strict owner/mode and symlink checks, and verified SHA-256 backup of any prior snapshot. If publication/backup fails before replacement, the old bytes and timestamp remain until expiry; the command fails. A post-replacement filesystem error is not claimed to roll back. The future runtime reader must reject ERROR, invalid or expired snapshots.
+- Automated CPU tests use synthetic responses and temporary files only. Real anonymous access, system CA availability and FHC2 deployment remain unqualified. The registry remains DESIGN_ONLY with respect to the agent runtime; no live tool or automatic refresh is enabled.
 
 ## **`Planned acceptance sequence`**
 
