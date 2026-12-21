@@ -1,6 +1,6 @@
 # **`STEP 10D-01 - Read-only CI status inventory and design`**
 
-Status: 10D-01 design accepted; 10D-02 standalone implementation under CPU qualification. No collector has been run on FHC2. No daemon tool, timer, service change or CI dispatch exists.
+Status: 10D-01/02 CPU validated; 10D-03 isolated runtime profile under CPU qualification. No collector or new profile has been deployed on FHC2. No timer, service change or CI dispatch.
 
 ## **`Verified starting point`**
 
@@ -27,9 +27,9 @@ Collect both repository responses in memory, then project only the five fixed ob
 
 Publish a bounded (32 KiB maximum) root-owned 0644 snapshot in a protected code directory via same-filesystem temporary file, fsync and atomic replacement. Runtime reads only the fixed path with strict schema, owner/mode and timestamp checks; maximum acquisition age 300 seconds, future timestamps rejected. Any fetch, identity, parse, integrity or publication failure must not present stale data as fresh. A later refresh must not silently reuse failed observations. Old completed runs remain historical observations even when fetched recently. No automatic refresh timer in 10D-01.
 
-## **`Proposed runtime contract`**
+## **`Runtime contract`**
 
-A new isolated KUZ-CI status profile would expose only get_github_ci_status with the empty object as its entire input. No arbitrary selection or refresh capability, no HTTP client, credentials, local GitHub CLI, shell, action dispatch, cancellation, rerun, approval or write. KUZ-AUDIT, KUZ-MINI and existing KUZ-CI arithmetic/orchestration profiles remain unchanged. Root-only administrative socket command and bounded synthetic qualification are later steps; no proposed tool is currently callable.
+The new isolated KUZ-CI status profile exposes only get_github_ci_status with the empty object as its entire input. No arbitrary selection or refresh capability, no HTTP client, credentials, local GitHub CLI, shell, action dispatch, cancellation, rerun, approval or write. KUZ-AUDIT, KUZ-MINI and existing KUZ-CI arithmetic/orchestration profiles remain unchanged. The root-only administrative socket command ci-status-audit implements bounded synthetic qualification in code; it is not deployed on FHC2. The tool is unavailable in every pre-existing profile and no live agent call is authorized by this step.
 
 The new design explicitly excludes all scientific execution workflows, V87, training, BLIND, checkpoint access and private repositories. Public status evidence must not authorize any future execution.
 
@@ -38,7 +38,14 @@ The new design explicitly excludes all scientific execution workflows, V87, trai
 - `tools/ci_status_projection.py`: fixed registry contract, strict duplicate-free JSON, bounded timestamps and IDs, workflow/event scoping, deterministic selection, minimized snapshot and freshness validation. Unsupported states are UNKNOWN; known status and conclusion are normalized to fixed enums or null, never copied as free text.
 - `tools/export_ci_status.py`: standalone root/FHC2-only entry point; fixed direct HTTPS GET without proxy handling, credentials or redirects, system CA bundle, total acquisition deadline per request. A failed acquisition or malformed response publishes all UNKNOWN with collection_status ERROR and exits nonzero; no previous PASS is refreshed. An OK collection can still include UNKNOWN observations and is not an assertion that CI passed.
 - Proposed snapshot path is `/opt/kuzai-agents/github-ci-status.json`. Same-directory atomic replacement, private lock, fsync, strict owner/mode and symlink checks, and verified SHA-256 backup of any prior snapshot. If publication/backup fails before replacement, the old bytes and timestamp remain until expiry; the command fails. A post-replacement filesystem error is not claimed to roll back. The future runtime reader must reject ERROR, invalid or expired snapshots.
-- Automated CPU tests use synthetic responses and temporary files only. Real anonymous access, system CA availability and FHC2 deployment remain unqualified. The registry remains DESIGN_ONLY with respect to the agent runtime; no live tool or automatic refresh is enabled.
+- Automated CPU tests use synthetic responses and temporary files only. Real anonymous access, system CA availability and FHC2 deployment remain unqualified. The registry now records RUNTIME_PROFILE_IMPLEMENTED, not live activation; no automatic refresh is enabled.
+
+## **`STEP 10D-03 implementation`**
+
+- Shared strict schema validation resides in the installed engine module; the collector imports only that contract, and the engine does not import the collector or its HTTPS transport. The existing four-file runtime deployment allowlist remains sufficient.
+- The reader opens the fixed protected directory and file with no-follow flags, checks root ownership, root group, 0644 regular file, bounded size, stable metadata and strict JSON before accepting an OK acquisition no older than 300 seconds. Missing, stale, future, malformed or ERROR snapshots fail closed; UNKNOWN observations in a valid collection remain UNKNOWN.
+- The isolated profile is restricted to KUZ-CI with empty arguments; no refresh, path, repository, branch or credential input. The root-only status audit checks the answer against the actual validated tool payload, exactly two model requests and one accepted tool, and rejects unavailable snapshots before inference. The private SQLite tool identity is preserved for subsequent MONITOR integration.
+- CPU-only tests mock the local model and root file ownership and validate the negative cases. Live FHC2 qualification, MONITOR export and GOGIT audit remain pending.
 
 ## **`Planned acceptance sequence`**
 
