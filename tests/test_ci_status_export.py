@@ -124,10 +124,12 @@ class TransportTest(unittest.TestCase):
 
     def test_fixed_get_without_credentials(self):
         response = self.response()
-        with patch.object(e.ssl, "create_default_context"), patch.object(e.http.client, "HTTPSConnection") as ctor:
+        with patch.object(e.ssl, "SSLContext") as tls, patch.object(e.http.client, "HTTPSConnection") as ctor:
             conn = ctor.return_value
             conn.getresponse.return_value = response
             self.assertEqual(e.fetch("KUZAI-AGENTS"), b"{}")
+            tls.assert_called_once_with(e.ssl.PROTOCOL_TLS_CLIENT)
+            tls.return_value.load_verify_locations.assert_called_once_with(cafile=e.CA_FILE)
             self.assertEqual(ctor.call_args.args, ("api.github.com",))
             self.assertEqual(ctor.call_args.kwargs["port"], 443)
             self.assertEqual(ctor.call_args.kwargs["timeout"], 10)
@@ -149,7 +151,7 @@ class TransportTest(unittest.TestCase):
                   self.response(headers={"Content-Length": "1"}),
                   self.response(raw=b"x" * 1048577)]
         for response in cases:
-            with self.subTest(status=response.status), patch.object(e.ssl, "create_default_context"), patch.object(e.http.client, "HTTPSConnection") as ctor:
+            with self.subTest(status=response.status), patch.object(e.ssl, "SSLContext"), patch.object(e.http.client, "HTTPSConnection") as ctor:
                 conn = ctor.return_value
                 conn.getresponse.return_value = response
                 with self.assertRaises(ValueError):
@@ -158,7 +160,7 @@ class TransportTest(unittest.TestCase):
                 conn.close.assert_called_once()
 
     def test_timeout_cleans_up(self):
-        with patch.object(e.ssl, "create_default_context"), patch.object(e.http.client, "HTTPSConnection") as ctor:
+        with patch.object(e.ssl, "SSLContext"), patch.object(e.http.client, "HTTPSConnection") as ctor:
             conn = ctor.return_value
             conn.getresponse.side_effect = TimeoutError()
             with self.assertRaises(TimeoutError):
