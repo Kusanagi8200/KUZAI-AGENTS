@@ -161,7 +161,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
 | 10 | Extended read-only agent tools | 10A/10B/10C/10D/10E accepted |
-| 11 | Controlled Mini-Kuzai integration | Planned |
+| 11 | Controlled Mini-Kuzai integration | Components qualified; automatic gates pending |
 | 12 | Global qualification and monitoring load tests | Planned |
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
@@ -252,13 +252,15 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 - [Live FHC2 qualification](reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json): 18/18 PASS on 2026-12-21; CPU CI #191 passed after publication.
 - Verified backup files, isolated SQLite restore, runtime code hashes, profile denial, exact request/tool/task counts, MONITOR batch and HTTP, isolation and unchanged model PID during qualification.
-- STEP 10 technically accepted. STEP 11 remains planned and not started; V87 remains paused. No training or BLIND access authorized.
-
-##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
+- STEP 10 technically accepted. STEP 11 component qualification is recorded below; V87 remains paused. No training or BLIND access authorized.
 
 
-### STEP 11 — qualified DEV-FLOW components (2026-12-21)
+
+
+## **`STEP 11 - qualified DEV-FLOW components (2026-12-21)`**
 
 The three dedicated read-only routes were qualified against real SQLite and MONITOR batches in `KUZAI-AGENTS-11-07-FLOW-RUNTIME-001` (six metrics PASS). The pinned V86 historical receipt audit `KUZAI-AGENTS-11-09-RECEIPTS-001` reports `HISTORICAL_RECEIPTS_PASS=1`. The MONITOR renderer distinguishes retained route observations from release authorization. The deployment procedure reached GOGIT after its HTTP checks; the receipt report does not independently attest graphical deployment.
 
 START and FINAL predicates are tested components, not wired authorization gates. Historical receipt consistency does not independently verify live posts, LinkedIn headers or duplicate absence. Historical receipt status is not yet rendered in MONITOR. No V87, training, BLIND access or republication is authorized by these qualifications. Remaining integration requires trusted phase-specific evidence and explicit authorization.
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
