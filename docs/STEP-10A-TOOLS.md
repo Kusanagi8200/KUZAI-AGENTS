@@ -10,7 +10,7 @@
 | KUZ-MINI scientific | get_mini_kuzai_scientific_history | Empty object | Fixed root-owned five-report scientific projection |
 | KUZ-CI arithmetic | add_numbers, multiply_numbers | Two bounded integers | Pure computation |
 | KUZ-CI orchestration | add_numbers | Two bounded integers | Pure computation |
-| KUZ-CI status (implemented, not deployed) | get_github_ci_status | Empty object | Fixed root-owned CI snapshot, maximum age 300 seconds |
+| KUZ-CI status (qualified) | get_github_ci_status | Empty object | Fixed root-owned CI snapshot, maximum age 300 seconds |
 
 The current engine accepts explicit profiles; identity-to-profile enforcement must be tested at the daemon boundary. No dynamic GitHub access exists.
 
@@ -26,6 +26,10 @@ The dedicated KUZ-AUDIT profile exposes get_gogit_monitor with no arguments, a f
 
 The dedicated KUZ-MINI scientific profile reads five allowlisted V84–V86 historical reports with the pinned snapshot SHA-256. [Live scientific qualification](../reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json) passed all eight checks. The root-side provenance verification and existing profile isolation remain mandatory; no source repository access from the daemon. See [STEP 10C closure](STEP-10C-PLAN.md).
 
-STEP 10D read-only CI status is under development; STEP 10E qualification and monitor telemetry remains planned. V87 remains paused.
+## **`STEP 10D accepted`**
+
+[Live CI status qualification](../reports/assistant-results/history/KUZAI-AGENTS-10D-CI-RUNTIME-001.json) passed all ten criteria. The dedicated KUZ-CI status profile reads only the fixed fresh snapshot from an external anonymous collector; no direct GitHub access, credentials, refresh or dispatch by the agent. UNKNOWN is never PASS. Existing profiles remain unchanged.
+
+[STEP 10E](STEP-10E-PLAN.md) cross-profile qualification and monitor telemetry is planned, not started. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
