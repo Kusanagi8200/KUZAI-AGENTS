@@ -1,6 +1,6 @@
 # **`STEP 10E - Cross-profile qualification and monitor telemetry`**
 
-Status: prepared, not started. Separate GO required. V87 remains paused.
+Status: 10E-01 source inventory reviewed; FHC2 inventory report pending. 10E-02 CPU qualification submitted for review. V87 remains paused.
 
 ## **`Accepted evidence`**
 
@@ -8,6 +8,14 @@ Status: prepared, not started. Separate GO required. V87 remains paused.
 - [10C historical scientific reports](../reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json): 8/8 PASS.
 - [10D observed CI status](../reports/assistant-results/history/KUZAI-AGENTS-10D-CI-RUNTIME-001.json): 10/10 PASS.
 - [10A registry and security policy](STEP-10A-TOOLS.md) defines separate approved tool profiles. Existing reports are historical evidence, not proof of current runtime health.
+
+## **`10E-01 source reconciliation and 10E-02 CPU gates`**
+
+The last published GOGIT result is 10D-CI-RUNTIME-001. An installed 10E-01 FHC2 inventory is not yet available in GOGIT; no live closure is claimed. Source inspection identified that legacy profiles were not bound to agent identity inside the engine, although the daemon routes were fixed. Exact approved profile membership is now checked at construction and dispatch; agent identity is checked before any telemetry or model request. The shared arithmetic profile remains available to KUZ-AUDIT and KUZ-CI for the existing root-only synthetic qualification. Other profiles are bound to one agent.
+
+Legacy readers reject unstable file metadata, invalid UTF-8, duplicate JSON keys and nonstandard JSON constants. Historical evidence is not subject to the live CI projection age limit. No permissions, network access or runtime operation are added.
+
+The consolidated CPU test uses synthetic model replies, mocked fixed readers and a temporary SQLite database: 8 authorized identity/profile pairs, 13 forbidden pairs, 17 successful requests and 9 accepted tool calls in one batch, with exact MONITOR per-task counts. Separate cases check invalid profiles, foreign tools, missing snapshots, a simulated timeout, stale/future CI data, legacy file trust, and telemetry privacy. The existing real provenance and snapshot qualification tests remain independent. CPU success does not substitute for the FHC2 runtime gates.
 
 ## **`Proposed sequence`**
 
