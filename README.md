@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A/10B/10C accepted; 10D planned |
+| 10 | Extended read-only agent tools | 10A/10B/10C accepted; 10D-01 design documented |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -237,6 +237,6 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - [Live scientific runtime qualification](reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json): 8/8 PASS on 2026-12-21, including the unchanged model PID.
 - Five public V84-V86 reports, three producer hashes and verified provenance chains; an isolated KUZ-MINI scientific profile exposes `get_mini_kuzai_scientific_history` without arguments. Named tool telemetry is available in KUZAI-MONITOR. Existing tools remain profile-scoped.
 - Historical projection only, not current project state or a new scientific execution; V85 technical-only closure and V86 telemetry reserve remain preserved. No raw datasets, BLIND, training, checkpoint access or V87 start.
-- STEP 10D read-only CI status is planned, not started.
+- [STEP 10D-01 inventory and design](docs/STEP-10D-PLAN.md): four active public CPU workflows, five fixed observations, inactive registry and proposed isolated KUZ-CI status profile. No collector, runtime integration or V87 start.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
