@@ -1,6 +1,6 @@
 # **`STEP 10E - Cross-profile qualification and monitor telemetry`**
 
-Status: 10E-01 source inventory reviewed; FHC2 inventory report pending. 10E-02 CPU qualification accepted and merged; 10E-03 MONITOR CPU accepted and merged; 10E-04 deployment tooling submitted for CPU review, FHC2 execution pending. V87 remains paused.
+Status: 10E-01 through 10E-04 technically accepted by consolidated live qualification; 10E-05 documentation closure. V87 remains paused.
 
 ## **`Accepted evidence`**
 
@@ -48,5 +48,9 @@ No FHC2 execution or final closure is implied by CPU tests. Do not run competing
 ## **`Constraints and acceptance principles`**
 
 No agent credentials, arbitrary paths/URLs, direct GitHub calls, shell, Git writes, dispatch, cancellation, rerun or approvals. A fresh acquisition is not proof of current HEAD or upstream CI success; UNKNOWN never means PASS. CI collection remains manual/root-side and bounded unless a separate refresh policy is explicitly authorized. Scientific reports preserve historical limitations, with V85 technical closure and V86 telemetry reserve. No new scientific run, training, BLIND, checkpoint access or V87 start. No llama.cpp restart. No live execution by this plan.
+
+## **`Final acceptance`**
+
+[Live report](../reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json): 18/18 PASS. [CPU CI #191](https://github.com/Kusanagi8200/KUZAI-AGENTS/actions/runs/50841990039): success. STEP 11 is not started. Historical limitations remain unchanged.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
