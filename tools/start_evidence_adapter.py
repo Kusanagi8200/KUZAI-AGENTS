@@ -12,7 +12,7 @@ def collect_start_evidence(mini_sha, agents_sha, ci_source, observe, clock, acqu
         before = ci_source()
         if not exact_ci(before, int(clock()), {"AGENTS_CPU_MAIN": agents_sha}):
             return None
-        first = exact_mini_proof(acquire("Mini-Kuzai"), mini_sha, int(clock()))
+        first = exact_mini_proof(acquire("Mini-Kuzai", mini_sha=mini_sha), mini_sha, int(clock()))
         if first is None:
             return None
         observations = observe()
@@ -21,7 +21,7 @@ def collect_start_evidence(mini_sha, agents_sha, ci_source, observe, clock, acqu
         after = ci_source()
         if after != before or not exact_ci(after, int(clock()), {"AGENTS_CPU_MAIN": agents_sha}):
             return None
-        last = exact_mini_proof(acquire("Mini-Kuzai"), mini_sha, int(clock()))
+        last = exact_mini_proof(acquire("Mini-Kuzai", mini_sha=mini_sha), mini_sha, int(clock()))
         if last != first:
             return None
         return {"mini_sha": mini_sha, "agents_sha": agents_sha,
