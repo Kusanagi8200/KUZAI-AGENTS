@@ -15,7 +15,7 @@ def pid():
 def main():
     before=pid()
     expected=build(acquire)
-    snapshot_pass=int(read_gogit_monitor()==expected)
+    snapshot_pass=int(read_scientific_history()==expected)
     health=control("health")
     result=control("science-audit",timeout=120)
     batch=result.get("batch_id")
