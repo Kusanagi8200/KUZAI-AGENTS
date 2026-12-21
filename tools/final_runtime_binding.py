@@ -1,13 +1,12 @@
 """Root FINAL pre-publication gate. Never publish or authorize on its own."""
 import os
-import re
 import subprocess
 import time
 from pathlib import Path
 from core.start_authorization import authorized
 from core.final_gate import final_publication_preflight
-from tools.start_privileged_gate import read_authorization, MINI
-from tools.start_runtime_binding import collect_qualified
+from tools.start_privileged_gate import read_authorization, exact_head, MINI
+from tools.start_runtime_binding import collect_qualified, ROOT
 from tools.final_provenance import collect
 
 AUTH = Path("/etc/kuzai-agents/final-authorization.json")
@@ -65,7 +64,8 @@ def check(step, digest, commit, clock=time.time):
         if (read_authorization(AUTH) != record
                 or not authorized(record, step, digest, commit, int(clock()), command=COMMAND)
                 or collect(step, digest, commit) != provenance
-                or not no_final_receipt(step)):
+                or not no_final_receipt(step)
+                or not exact_head(ROOT, evidence["agents_sha"])):
             return False
         # These facts are derived from the checks above, not supplied by an agent.
         preconditions = dict(source_fresh=True, expected_commit=True, ci_success=True,
