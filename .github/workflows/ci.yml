@@ -19,6 +19,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: MONITOR CPU runtime prerequisites
+        run: |
+          php -v
+          node --version
+          php -l monitor/agent_metrics.php
+          node --check monitor/agent_render.js
       - name: Unit tests
         run: python -B -m unittest discover -s tests -v
       - name: GOGIT selftest
