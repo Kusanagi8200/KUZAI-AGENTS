@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A/10B accepted; 10C planned |
+| 10 | Extended read-only agent tools | 10A/10B/10C accepted; 10D planned |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -230,6 +230,13 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 - [Live GOGIT qualification 004](reports/assistant-results/history/KUZAI-AGENTS-10B-GOGIT-RUNTIME-004.json): 8/8 checks passed. Fixed historical report only, not live GitHub state.
 - PR #38 corrected persisted tool identity; PR #39 corrected WAL/SHM sandbox access. The exporter retains SQL read-only mode and a read-only main database mount, but its private state directory is writable for sidecars. This is a security tradeoff, not a fully read-only filesystem boundary. Apache remains isolated.
-- [STEP 10C plan](docs/STEP-10C-PLAN.md): historical scientific reports only; V87 remains paused.
+- [STEP 10C acceptance](docs/STEP-10C-PLAN.md): historical scientific reports only; V87 remains paused.
+
+## **`STEP 10C acceptance`**
+
+- [Live scientific runtime qualification](reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json): 8/8 PASS on 2026-12-21, including the unchanged model PID.
+- Five public V84–V86 reports, three producer hashes and verified provenance chains; an isolated KUZ-MINI scientific profile exposes `get_mini_kuzai_scientific_history` without arguments. Named tool telemetry is available in KUZAI-MONITOR. Existing tools remain profile-scoped.
+- Historical projection only, not current project state or a new scientific execution; V85 technical-only closure and V86 telemetry reserve remain preserved. No raw datasets, BLIND, training, checkpoint access or V87 start.
+- STEP 10D read-only CI status is planned, not started.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
