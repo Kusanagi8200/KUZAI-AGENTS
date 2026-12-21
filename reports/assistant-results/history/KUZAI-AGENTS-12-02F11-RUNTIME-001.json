@@ -1,0 +1,11 @@
+{
+  "metrics": {
+    "START_RUNTIME_PASS": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "a2dd9871643839905f47b24a75314097d1657fb842935c34f4bd87a12fd2d86e",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-12-02F11-RUNTIME-001",
+  "timestamp_utc": "2026-12-21T19:20:24.527099+00:00"
+}
