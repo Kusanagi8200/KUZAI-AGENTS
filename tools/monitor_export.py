@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 AGENTS = ("KUZ-AUDIT", "KUZ-MINI", "KUZ-CI")
-TOOLS = ("add_numbers", "multiply_numbers", "get_public_audit", "get_mini_kuzai_v86", "get_gogit_monitor", "get_mini_kuzai_scientific_history", "UNKNOWN")
+TOOLS = ("add_numbers", "multiply_numbers", "get_public_audit", "get_mini_kuzai_v86", "get_gogit_monitor", "get_mini_kuzai_scientific_history", "get_github_ci_status", "UNKNOWN")
 
 def snapshot(path):
     db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
