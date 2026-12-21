@@ -6,6 +6,8 @@
 | --- | --- | --- | --- |
 | KUZ-AUDIT | get_public_audit | Empty object | Fixed root-owned historical audit snapshot |
 | KUZ-MINI | get_mini_kuzai_v86 | Empty object | Fixed root-owned historical V86 snapshot |
+| KUZ-AUDIT GOGIT | get_gogit_monitor | Empty object | Fixed root-owned historical GOGIT projection |
+| KUZ-MINI scientific | get_mini_kuzai_scientific_history | Empty object | Fixed root-owned five-report scientific projection |
 | KUZ-CI arithmetic | add_numbers, multiply_numbers | Two bounded integers | Pure computation |
 | KUZ-CI orchestration | add_numbers | Two bounded integers | Pure computation |
 
@@ -19,6 +21,10 @@ Default deny. No arbitrary URL, path, command, credential, shell, Git write, CI 
 
 The dedicated KUZ-AUDIT profile exposes get_gogit_monitor with no arguments, a fixed historical report and verified provenance. [Live qualification 004](../reports/assistant-results/history/KUZAI-AGENTS-10B-GOGIT-RUNTIME-004.json) passed all eight checks. No direct GitHub access or credentials. WAL/SHM access requires a writable private state directory in the exporter sandbox; the main database mount and SQL connection remain read-only. Apache isolation is unchanged.
 
-STEP 10C historical scientific reports; STEP 10D read-only CI status; STEP 10E qualification and monitor telemetry. V87 remains paused.
+## **`STEP 10C accepted`**
+
+The dedicated KUZ-MINI scientific profile reads five allowlisted V84–V86 historical reports with the pinned snapshot SHA-256. [Live scientific qualification](../reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json) passed all eight checks. The root-side provenance verification and existing profile isolation remain mandatory; no source repository access from the daemon. See [STEP 10C closure](STEP-10C-PLAN.md).
+
+STEP 10D read-only CI status and STEP 10E qualification and monitor telemetry are planned. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
