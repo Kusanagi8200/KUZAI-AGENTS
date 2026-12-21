@@ -139,7 +139,7 @@ def collect(get=fetch, clock=time.time):
 
 
 def main():
-    need(len(sys.argv) == 1 and os.geteuid() == 0 and socket.gethostname().split(".")[0] == "fhc2")
+    need(len(sys.argv) == 1 and os.geteuid() == 0 and os.getegid() == 0 and socket.gethostname().split(".")[0] == "fhc2")
     protected_dir(DEST.parent)
     protected_dir(BACKUPS)
     lock = DEST.parent / ".github-ci-status.lock"
