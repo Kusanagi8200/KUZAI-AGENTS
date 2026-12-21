@@ -1,16 +1,11 @@
 {
   "metrics": {
-    "AGENT_UNCHANGED": 1,
-    "COLLECTION_PASS": 1,
-    "ISOLATION_PASS": 1,
-    "MODEL_UNCHANGED": 1,
-    "MONITOR_ISOLATION_PASS": 1,
-    "QUALIFICATION_PASS": 1
+    "HISTORICAL_RECEIPTS_PASS": 1
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "7c24bc87094cda5e997298ee7220c0ce97441181e8f4694ef7ff58989c36f496",
+  "producer_sha256": "d1674a8b59f010f9c5ce9afd8bbcd326ca9c1d3d9afbf8a0dd5d18829cdc465f",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-11-07-FLOW-RUNTIME-001",
-  "timestamp_utc": "2026-12-21T17:11:47.633350+00:00"
+  "step_id": "KUZAI-AGENTS-11-09-RECEIPTS-001",
+  "timestamp_utc": "2026-12-21T17:31:38.049926+00:00"
 }
