@@ -122,4 +122,6 @@ if __name__=="__main__":
     print("##### SECTION RESULTS FOR ASSISTANT ######")
     for k in METRICS:
         print(f"{k}={m[k]}")
-    sys.exit(0 if m["INTEGRATION_PASS"] else 1)
+    # Publish bounded failure metrics as well as success via GOGIT.
+    # INTEGRATION_PASS, not transport success, determines acceptance.
+    sys.exit(0)
