@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import stat
 from pathlib import Path
 import time
@@ -17,6 +18,21 @@ MAX_RESPONSE = 1_048_576
 MAX_INTEGER = 1_000_000
 TOOL_NAMES = ("add_numbers", "multiply_numbers")
 CI_ADD_TOOLS = ("add_numbers",)
+CI_STATUS_TOOLS = ("get_github_ci_status",)
+CI_STATUS_SNAPSHOT = Path("/opt/kuzai-agents/github-ci-status.json")
+CI_STATUS_MAX_BYTES = 32768
+CI_STATUS_MAX_AGE = 300
+CI_STATUS_MAX_INT = 2**53 - 1
+CI_STATUS_SPECS = (
+    ("AGENTS_CPU_MAIN", 461501780, "push"),
+    ("AGENTS_CPU_PR", 461501780, "pull_request"),
+    ("AGENTS_PROVENANCE_PR", 461807972, "pull_request"),
+    ("MINI_DOCS_PR", 461771729, "pull_request"),
+    ("MINI_PUBLIC_CPU_PR", 452207833, "pull_request"),
+)
+CI_STATUSES = frozenset(("queued", "in_progress", "waiting", "requested", "pending", "completed"))
+CI_CONCLUSIONS = frozenset(("success", "failure", "cancelled", "timed_out", "action_required",
+                            "neutral", "skipped", "stale", "startup_failure"))
 AUDIT_TOOLS = ("get_public_audit",)
 GOGIT_TOOLS = ("get_gogit_monitor",)
 GOGIT_SNAPSHOT = Path("/opt/kuzai-agents/gogit-monitor.json")
@@ -96,7 +112,92 @@ def read_scientific_history():
         raise ValueError("Scientific snapshot schema mismatch")
     return data
 
+def ci_need(ok):
+    if not ok:
+        raise ValueError("Invalid CI status snapshot")
+
+
+def ci_integer(value, low=1):
+    ci_need(type(value) is int and low <= value <= CI_STATUS_MAX_INT)
+    return value
+
+
+def ci_classification(status, conclusion):
+    if status == "completed":
+        return "PASS" if conclusion == "success" else "NON_PASS" if conclusion in CI_CONCLUSIONS else "UNKNOWN"
+    if status in CI_STATUSES and conclusion is None:
+        return "PENDING"
+    return "UNKNOWN"
+
+
+def ci_empty_observation(key, workflow, event):
+    return {"key": key, "workflow_id": workflow, "event": event, "run_id": None,
+            "run_attempt": None, "head_sha": None, "created_at": None, "updated_at": None,
+            "status": None, "conclusion": None, "classification": "UNKNOWN"}
+
+
+def validate_ci_status_snapshot(data, now):
+    """Shared bounded schema; no collector, network or filesystem dependency."""
+    ci_integer(now, 0)
+    ci_need(type(data) is dict and set(data) == {"schema_version", "generated_at", "collection_status", "observations"})
+    ci_need(type(data["schema_version"]) is int and data["schema_version"] == 1)
+    generated = ci_integer(data["generated_at"], 0)
+    ci_need(0 <= now - generated <= CI_STATUS_MAX_AGE and data["collection_status"] in ("OK", "ERROR"))
+    rows = data["observations"]
+    ci_need(type(rows) is list and len(rows) == len(CI_STATUS_SPECS))
+    for row, spec in zip(rows, CI_STATUS_SPECS):
+        baseline = ci_empty_observation(*spec)
+        ci_need(type(row) is dict and set(row) == set(baseline))
+        ci_need(row["key"] == baseline["key"] and type(row["workflow_id"]) is int
+                and row["workflow_id"] == baseline["workflow_id"] and row["event"] == baseline["event"])
+        if row["run_id"] is None or data["collection_status"] == "ERROR":
+            ci_need(row == baseline)
+            continue
+        ci_integer(row["run_id"])
+        ci_integer(row["run_attempt"])
+        ci_need(type(row["head_sha"]) is str and re.fullmatch(r"[0-9a-f]{40}", row["head_sha"]))
+        ci_need(0 <= ci_integer(row["created_at"], 0) <= ci_integer(row["updated_at"], 0) <= generated)
+        ci_need(row["status"] is None or type(row["status"]) is str and row["status"] in CI_STATUSES)
+        ci_need(row["conclusion"] is None or type(row["conclusion"]) is str and row["conclusion"] in CI_CONCLUSIONS)
+        ci_need(row["classification"] == ci_classification(row["status"], row["conclusion"]))
+    return data
+
+
+def invalid_ci_constant(_):
+    raise ValueError("Invalid JSON constant")
+
+
+def read_github_ci_status():
+    # Fixed path only; protect both directory and file against symlinks.
+    parent = os.open(CI_STATUS_SNAPSHOT.parent, os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+    try:
+        directory = os.fstat(parent)
+        ci_need(stat.S_ISDIR(directory.st_mode) and directory.st_uid == 0 and not directory.st_mode & 0o022)
+        fd = os.open(CI_STATUS_SNAPSHOT.name, os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC, dir_fd=parent)
+        with os.fdopen(fd, "rb") as stream:
+            st = os.fstat(stream.fileno())
+            ci_need(stat.S_ISREG(st.st_mode) and st.st_uid == 0 and st.st_gid == 0
+                    and stat.S_IMODE(st.st_mode) == 0o644 and 0 < st.st_size <= CI_STATUS_MAX_BYTES)
+            raw = stream.read(CI_STATUS_MAX_BYTES + 1)
+            after = os.fstat(stream.fileno())
+            ci_need(len(raw) == st.st_size and after.st_size == st.st_size
+                    and after.st_mtime_ns == st.st_mtime_ns
+                    and after.st_uid == st.st_uid and after.st_gid == st.st_gid
+                    and after.st_mode == st.st_mode)
+    finally:
+        os.close(parent)
+    try:
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=invalid_ci_constant)
+    except RecursionError as exc:
+        raise ValueError("Invalid CI status snapshot") from exc
+    validate_ci_status_snapshot(data, int(time.time()))
+    ci_need(data["collection_status"] == "OK")
+    return data
+
+
 def tool_schema(name):
+    if name in CI_STATUS_TOOLS:
+        return {"type":"function","function":{"name":name,"description":"Read five fixed observed public CI status entries; not current HEAD or authorization. UNKNOWN is not PASS. No arguments or refresh.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
     if name in SCIENCE_TOOLS:
         return {"type":"function","function":{"name":name,"description":"Read five pinned historical scientific reports V84-V86; V85 technical only, not current state. No arguments.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
 
@@ -125,9 +226,13 @@ def unique_object(pairs):
     return result
 
 def dispatch(name, raw, allowed_tools=TOOL_NAMES):
-    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS+GOGIT_TOOLS+SCIENCE_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
+    if name not in allowed_tools or name not in TOOL_NAMES+AUDIT_TOOLS+MINI_TOOLS+GOGIT_TOOLS+SCIENCE_TOOLS+CI_STATUS_TOOLS or not isinstance(raw, str) or len(raw) > 1024:
         raise ValueError("Tool rejected")
     args = json.loads(raw, object_pairs_hook=unique_object)
+    if name in CI_STATUS_TOOLS:
+        if tuple(allowed_tools) != CI_STATUS_TOOLS or type(args) is not dict or args:
+            raise ValueError("CI status tool accepts only its isolated profile and empty arguments")
+        return json.dumps(read_github_ci_status(),sort_keys=True)
     if name in SCIENCE_TOOLS:
         if type(args) is not dict or args:
             raise ValueError("Scientific tool accepts no arguments")
@@ -185,7 +290,7 @@ class AgentEngine:
     def __init__(self, telemetry, transport=request, batch_id=None, allowed_tools=TOOL_NAMES):
         self.telemetry = telemetry
         self.batch_id = batch_id
-        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS,GOGIT_TOOLS,SCIENCE_TOOLS):
+        if tuple(allowed_tools) not in (TOOL_NAMES,AUDIT_TOOLS,MINI_TOOLS,CI_ADD_TOOLS,GOGIT_TOOLS,SCIENCE_TOOLS,CI_STATUS_TOOLS):
             raise ValueError('Unapproved tool profile')
         self.allowed_tools=tuple(allowed_tools)
         self.transport = (lambda messages: request(messages, tool_names=self.allowed_tools)) if transport is request else transport
@@ -195,6 +300,8 @@ class AgentEngine:
             raise ValueError("Prompt bound exceeded")
         if self.allowed_tools == GOGIT_TOOLS and agent_id != "KUZ-AUDIT":
             raise ValueError("GOGIT identity denied")
+        if self.allowed_tools == CI_STATUS_TOOLS and agent_id != "KUZ-CI":
+            raise ValueError("CI status identity denied")
         if self.allowed_tools == SCIENCE_TOOLS and agent_id != "KUZ-MINI":
             raise ValueError("Scientific identity denied")
         task = self.telemetry.start_task(agent_id,self.batch_id)
