@@ -160,7 +160,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 07 | Unprivileged runtime, sandbox and security validation | Complete |
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
-| 10 | Extended read-only agent tools | 10A/10B/10C accepted; 10D-01/02/03 CPU validated; 10D-04 integration under qualification |
+| 10 | Extended read-only agent tools | 10A/10B/10C/10D accepted; 10E planned |
 | 11 | Controlled Mini-Kuzai integration | Planned |
 | 12 | Global qualification and monitoring load tests | Planned |
 
@@ -237,9 +237,15 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - [Live scientific runtime qualification](reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json): 8/8 PASS on 2026-12-21, including the unchanged model PID.
 - Five public V84-V86 reports, three producer hashes and verified provenance chains; an isolated KUZ-MINI scientific profile exposes `get_mini_kuzai_scientific_history` without arguments. Named tool telemetry is available in KUZAI-MONITOR. Existing tools remain profile-scoped.
 - Historical projection only, not current project state or a new scientific execution; V85 technical-only closure and V86 telemetry reserve remain preserved. No raw datasets, BLIND, training, checkpoint access or V87 start.
-- [STEP 10D-01 inventory and design](docs/STEP-10D-PLAN.md): four active public CPU workflows, five fixed observations, inactive registry and proposed isolated KUZ-CI status profile. No live runtime deployment or V87 start.
-- STEP 10D-02 adds a standalone anonymous HTTPS collector, strict read-only projection and SHA-256 backed atomic snapshot publication. CPU qualification is independent of the model; FHC2 execution remains a separate gate.
+- [STEP 10D-01 inventory and design](docs/STEP-10D-PLAN.md): four active public CPU workflows, five fixed observations, fixed registry and isolated KUZ-CI status profile. No V87 start.
+- STEP 10D-02 adds a standalone anonymous HTTPS collector, strict read-only projection and SHA-256 backed atomic snapshot publication. CPU qualification is independent of the model; live FHC2 qualification is recorded below.
 - STEP 10D-03 implements a dedicated KUZ-CI profile with `get_github_ci_status` only, fixed-path root-owned fresh snapshot validation, and root-only synthetic status audit. Existing service configuration is unchanged.
 - STEP 10D-04 adds named-tool MONITOR telemetry and ten numeric GOGIT qualification gates, including unchanged model and agent PIDs during the audit. Guarded grouped FHC2 procedure is `tools/qualify_ci_status.sh`; live execution requires an approved main commit and separate authorization.
+
+## **`STEP 10D acceptance`**
+
+- [Live CI status runtime qualification](reports/assistant-results/history/KUZAI-AGENTS-10D-CI-RUNTIME-001.json): 10/10 PASS on 2026-12-21. Fresh anonymous public observations from both repositories, bounded KUZ-CI tool answer, exact matching MONITOR batch and isolation, unchanged agent/model PIDs during qualification.
+- Status is a bounded observation, not current HEAD, a general CI success assertion or authorization to execute workflows. UNKNOWN is never PASS. No periodic refresh timer or agent credentials; snapshot expires after 300 seconds.
+- [STEP 10E plan](docs/STEP-10E-PLAN.md): cross-profile qualification and monitor telemetry, planned only. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
