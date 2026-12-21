@@ -3,6 +3,10 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from core.agent_engine import (CI_STATUS_MAX_BYTES as MAX_BYTES, CI_STATUS_MAX_AGE as MAX_AGE,
+    CI_STATUS_SPECS, CI_STATUSES as STATUS, CI_CONCLUSIONS as CONCLUSIONS,
+    ci_integer as integer, ci_classification as classification,
+    ci_empty_observation, validate_ci_status_snapshot as validate_snapshot)
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORIES = {"KUZAI-AGENTS": "Kusanagi8200/KUZAI-AGENTS",
@@ -18,12 +22,6 @@ TRANSPORT = {"method": "GET", "host": "api.github.com",
              "path_template": "/repos/{repository}/actions/runs", "per_page": 30,
              "pages": 1, "timeout_seconds": 10, "max_response_bytes": 1048576,
              "credentials": "none", "redirects": False}
-MAX_BYTES = 32768
-MAX_AGE = 300
-MAX_INT = 2**53 - 1
-STATUS = frozenset(("queued", "in_progress", "waiting", "requested", "pending", "completed"))
-CONCLUSIONS = frozenset(("success", "failure", "cancelled", "timed_out", "action_required",
-                         "neutral", "skipped", "stale", "startup_failure"))
 FIELDS = ("key", "repository", "workflow_id", "workflow_path", "event", "head_branch")
 
 
@@ -51,16 +49,12 @@ def decode(raw, limit):
 
 def verify_registry():
     data = decode((ROOT / "config/ci_status_registry.json").read_bytes(), MAX_BYTES)
-    expected = {"schema_version": 1, "stage": "DESIGN_ONLY", "transport": TRANSPORT,
+    expected = {"schema_version": 1, "stage": "RUNTIME_PROFILE_IMPLEMENTED", "transport": TRANSPORT,
                 "snapshot": {"max_age_seconds": MAX_AGE, "max_bytes": MAX_BYTES},
                 "repositories": REPOSITORIES,
                 "observations": [dict(zip(FIELDS, s)) for s in SPECS]}
     need(json.dumps(data, sort_keys=True) == json.dumps(expected, sort_keys=True))
-
-
-def integer(value, low=1):
-    need(type(value) is int and low <= value <= MAX_INT)
-    return value
+    need(tuple((s[0], s[2], s[4]) for s in SPECS) == CI_STATUS_SPECS)
 
 
 def stamp(value, now):
@@ -70,19 +64,8 @@ def stamp(value, now):
     return seconds
 
 
-def classification(status, conclusion):
-    if status == "completed":
-        return "PASS" if conclusion == "success" else "NON_PASS" if conclusion in CONCLUSIONS else "UNKNOWN"
-    if status in STATUS and conclusion is None:
-        return "PENDING"
-    return "UNKNOWN"
-
-
 def empty(spec):
-    key, _, workflow, _, event, _ = spec
-    return {"key": key, "workflow_id": workflow, "event": event, "run_id": None,
-            "run_attempt": None, "head_sha": None, "created_at": None, "updated_at": None,
-            "status": None, "conclusion": None, "classification": "UNKNOWN"}
+    return ci_empty_observation(spec[0], spec[2], spec[4])
 
 
 def candidate(run, spec, now):
@@ -145,32 +128,6 @@ def unavailable(now):
     integer(now, 0)
     return {"schema_version": 1, "generated_at": now, "collection_status": "ERROR",
             "observations": [empty(s) for s in SPECS]}
-
-
-def validate_snapshot(data, now):
-    integer(now, 0)
-    need(type(data) is dict and set(data) == {"schema_version", "generated_at", "collection_status", "observations"})
-    need(type(data["schema_version"]) is int and data["schema_version"] == 1)
-    generated = integer(data["generated_at"], 0)
-    need(0 <= now - generated <= MAX_AGE and data["collection_status"] in ("OK", "ERROR"))
-    rows = data["observations"]
-    need(type(rows) is list and len(rows) == len(SPECS))
-    for row, spec in zip(rows, SPECS):
-        baseline = empty(spec)
-        need(type(row) is dict and set(row) == set(baseline))
-        need(row["key"] == baseline["key"] and type(row["workflow_id"]) is int
-             and row["workflow_id"] == baseline["workflow_id"] and row["event"] == baseline["event"])
-        if row["run_id"] is None or data["collection_status"] == "ERROR":
-            need(row == baseline)
-            continue
-        integer(row["run_id"])
-        integer(row["run_attempt"])
-        need(type(row["head_sha"]) is str and re.fullmatch(r"[0-9a-f]{40}", row["head_sha"]))
-        need(0 <= integer(row["created_at"], 0) <= integer(row["updated_at"], 0) <= generated)
-        need(row["status"] is None or type(row["status"]) is str and row["status"] in STATUS)
-        need(row["conclusion"] is None or type(row["conclusion"]) is str and row["conclusion"] in CONCLUSIONS)
-        need(row["classification"] == classification(row["status"], row["conclusion"]))
-    return data
 
 
 def encode(data, now):
