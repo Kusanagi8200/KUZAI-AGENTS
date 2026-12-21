@@ -37,7 +37,8 @@ def fetch(key):
     conn = None
     try:
         signal.setitimer(signal.ITIMER_REAL, timeout)
-        context = ssl.create_default_context(cafile=CA_FILE)
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.load_verify_locations(cafile=CA_FILE)
         conn = http.client.HTTPSConnection(TRANSPORT["host"], port=443,
                                            timeout=timeout, context=context)
         path = "/repos/" + REPOSITORIES[key] + "/actions/runs?per_page=30&page=1"
