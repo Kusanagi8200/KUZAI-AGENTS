@@ -101,6 +101,13 @@ def monitor_match(data,batch,started_ms,now_ms):
                     for i,r in enumerate(requests,1)))
 
 
+def snapshot_evidence(data):
+    # UNKNOWN remains valid, but qualify real collection only with at least one run from each repository.
+    return (type(data) is dict and data.get("collection_status")=="OK"
+            and all(any(row["key"].startswith(prefix) and row["run_id"] is not None
+                        for row in data["observations"]) for prefix in ("AGENTS_","MINI_")))
+
+
 def qualify():
     m=dict.fromkeys(METRICS,0)
     model=guarded(lambda:pid("llama-server-a.service"),0)
@@ -108,8 +115,9 @@ def qualify():
     before=guarded(read_github_ci_status,None)
     healthy=health_ok(guarded(lambda:control("health",timeout=10),{}))
     isolated=guarded(monitor_isolation,False)
-    m["SNAPSHOT_PASS"]=int(before is not None)
-    if model>0 and agent>0 and before is not None and healthy and isolated:
+    observed=guarded(lambda:snapshot_evidence(before),False)
+    m["SNAPSHOT_PASS"]=int(observed)
+    if model>0 and agent>0 and observed and healthy and isolated:
         started=time.time_ns()//1000000
         result=guarded(lambda:control("ci-status-audit",timeout=120),{})
         if type(result) is dict and exact(result.get("accepted"),1):
@@ -126,7 +134,7 @@ def qualify():
                     if i<14:
                         time.sleep(1)
     after=guarded(read_github_ci_status,None)
-    m["SNAPSHOT_PASS"]=int(before is not None and after==before)
+    m["SNAPSHOT_PASS"]=int(observed and after==before)
     m["MODEL_UNCHANGED"]=int(model>0 and guarded(lambda:pid("llama-server-a.service"),0)==model)
     m["AGENT_UNCHANGED"]=int(agent>0 and guarded(lambda:pid("kuzai-agents.service"),0)==agent)
     after_health=health_ok(guarded(lambda:control("health",timeout=10),{}))
