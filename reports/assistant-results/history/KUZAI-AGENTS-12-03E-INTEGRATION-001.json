@@ -1,0 +1,25 @@
+{
+  "metrics": {
+    "FINAL_RUNTIME_PASS": 1,
+    "FULL_AUTOMATIC_CLOSURE": 0,
+    "GATES_INSTALLED": 1,
+    "GITHUB_LIVE_RECONCILIATION": 1,
+    "INTEGRATION_PASS": 1,
+    "LINKEDIN_JOURNAL_PASS": 1,
+    "LINKEDIN_LIVE_HEADER_VERIFIED": 0,
+    "MEDIA_PENDING_ZERO": 1,
+    "PENDING_REQUESTS_ZERO": 1,
+    "SERVICES_ACTIVE": 1,
+    "START_RUNTIME_PASS": 1,
+    "UNAUTHORIZED_FINAL_DENIED": 1,
+    "UNAUTHORIZED_START_DENIED": 1,
+    "V86_PROVENANCE_PASS": 1,
+    "YOUTUBE_LIVE_PUBLIC": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "e5f8093aebc1ad456ec79be14326f1e7d6c3ec3f0009d14069b8b0fdd8580463",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-12-03E-INTEGRATION-001",
+  "timestamp_utc": "2026-12-21T20:03:40.447024+00:00"
+}
