@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "stage": "DESIGN_ONLY",
+  "transport": {
+    "method": "GET",
+    "host": "api.github.com",
+    "path_template": "/repos/{repository}/actions/runs",
+    "per_page": 30,
+    "pages": 1,
+    "timeout_seconds": 10,
+    "max_response_bytes": 1048576,
+    "credentials": "none",
+    "redirects": false
+  },
+  "snapshot": {
+    "max_age_seconds": 300,
+    "max_bytes": 32768
+  },
+  "repositories": {
+    "KUZAI-AGENTS": "Kusanagi8200/KUZAI-AGENTS",
+    "Mini-Kuzai": "Kusanagi8200/Mini-Kuzai"
+  },
+  "observations": [
+    {
+      "key": "AGENTS_CPU_MAIN",
+      "repository": "KUZAI-AGENTS",
+      "workflow_id": 461501780,
+      "workflow_path": ".github/workflows/ci.yml",
+      "event": "push",
+      "head_branch": "main"
+    },
+    {
+      "key": "AGENTS_CPU_PR",
+      "repository": "KUZAI-AGENTS",
+      "workflow_id": 461501780,
+      "workflow_path": ".github/workflows/ci.yml",
+      "event": "pull_request",
+      "head_branch": null
+    },
+    {
+      "key": "AGENTS_PROVENANCE_PR",
+      "repository": "KUZAI-AGENTS",
+      "workflow_id": 461807972,
+      "workflow_path": ".github/workflows/scientific-provenance-cpu.yml",
+      "event": "pull_request",
+      "head_branch": null
+    },
+    {
+      "key": "MINI_DOCS_PR",
+      "repository": "Mini-Kuzai",
+      "workflow_id": 461771729,
+      "workflow_path": ".github/workflows/docs-cpu.yml",
+      "event": "pull_request",
+      "head_branch": null
+    },
+    {
+      "key": "MINI_PUBLIC_CPU_PR",
+      "repository": "Mini-Kuzai",
+      "workflow_id": 452207833,
+      "workflow_path": ".github/workflows/ci-public-cpu-matrix.yml",
+      "event": "pull_request",
+      "head_branch": null
+    }
+  ]
+}
