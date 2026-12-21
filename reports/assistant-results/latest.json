@@ -1,19 +1,16 @@
 {
   "metrics": {
-    "AGENTS_DEV_FLOW": 0,
-    "AGENTS_GOGIT": 6,
-    "AGENTS_MONITOR": 9,
-    "AGENTS_WORKFLOWS": 2,
-    "INVENTORY_PASS": 1,
-    "MINI_DEV_FLOW": 1,
-    "MINI_GOGIT": 32,
-    "MINI_MONITOR": 0,
-    "MINI_WORKFLOWS": 26
+    "AGENT_UNCHANGED": 1,
+    "COLLECTION_PASS": 1,
+    "ISOLATION_PASS": 1,
+    "MODEL_UNCHANGED": 1,
+    "MONITOR_ISOLATION_PASS": 1,
+    "QUALIFICATION_PASS": 1
   },
   "private_conversation_data_included": false,
-  "producer_sha256": "aa14b6862d0fd1eb0cbef6f63bf557c641156759ed8bfca78da32afcfb0c94cf",
+  "producer_sha256": "7c24bc87094cda5e997298ee7220c0ce97441181e8f4694ef7ff58989c36f496",
   "project": "KUZAI-AGENTS",
   "schema_version": 1,
-  "step_id": "KUZAI-AGENTS-11-01-INVENTORY-001",
-  "timestamp_utc": "2026-12-21T16:28:05.427869+00:00"
+  "step_id": "KUZAI-AGENTS-11-07-FLOW-RUNTIME-001",
+  "timestamp_utc": "2026-12-21T17:11:47.633350+00:00"
 }
