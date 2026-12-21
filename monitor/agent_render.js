@@ -18,6 +18,20 @@ function renderAgents(a) {
  if (!a?.available) { render('agents',[['Telemetry','Unavailable / stale']]); return; }
  cards.push(['Telemetry snapshot age',unit(a.age_ms,'ms')],
   ['Telemetry scope','Agent request/tool metadata only; tool acceptance is not evidence of upstream PASS']);
+ const routes=[
+  ['KUZ-AUDIT','get_gogit_monitor'],
+  ['KUZ-MINI','get_mini_kuzai_scientific_history'],
+  ['KUZ-CI','get_github_ci_status']
+ ];
+ for (const [id,tool] of routes) {
+  const t=a.snapshot.tasks.find(t=>t.agent_id===id && t.tools.some(x=>x.tool_name===tool));
+  const observed=t?.status==='success' && t.requests.length===2 &&
+   t.requests.every(r=>r.status==='ok') && t.tools.length===1 &&
+   t.tools[0].turn===1 && t.tools[0].status==='accepted';
+  cards.push(['DEV-FLOW / '+id,observed?'Observed / not release authorization':'Not qualified in retained telemetry']);
+ }
+ cards.push(['DEV-FLOW / publication evidence','Not verified by live agent telemetry'],
+  ['DEV-FLOW / START and FINAL','External authorization required']);
  for (const id of a.snapshot.agents) {
   const tasks=a.snapshot.tasks.filter(t=>t.agent_id===id);
   const t=tasks[0], r=t?.requests?.at(-1);
