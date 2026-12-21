@@ -1,0 +1,20 @@
+{
+  "metrics": {
+    "AGENT_UNCHANGED": 1,
+    "ANSWER_PASS": 1,
+    "ISOLATION_PASS": 1,
+    "MODEL_UNCHANGED": 1,
+    "MONITOR_ISOLATION_PASS": 1,
+    "MONITOR_TOOL_PASS": 1,
+    "QUALIFICATION_PASS": 1,
+    "REQUEST_COUNT_PASS": 1,
+    "SNAPSHOT_PASS": 1,
+    "TOOL_COUNT_PASS": 1
+  },
+  "private_conversation_data_included": false,
+  "producer_sha256": "56b4245d4c2fee7a9586c5ed4491648358c5603491f987157ae5be6c26f729a6",
+  "project": "KUZAI-AGENTS",
+  "schema_version": 1,
+  "step_id": "KUZAI-AGENTS-10D-CI-RUNTIME-001",
+  "timestamp_utc": "2026-12-21T15:23:07.417976+00:00"
+}
