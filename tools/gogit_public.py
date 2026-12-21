@@ -13,6 +13,7 @@ from core.public_report import build_report, serialize_report
 from core.git_transaction import git, require_synchronized
 
 AUDITS = {
+    "tools/public-audits/step11_inventory.py": {**{f"{p}_{k}": 100000 for p in ("AGENTS", "MINI") for k in ("WORKFLOWS", "GOGIT", "DEV_FLOW", "MONITOR")}, "INVENTORY_PASS": 1},
     "tools/public-audits/cross_profile_runtime.py": {k: 1 for k in ("BACKUP_FILES_PASS","ISOLATED_RESTORE_PASS","INVENTORY_PASS","CODE_HASH_PASS","SNAPSHOTS_PASS","PROFILE_DENIAL_PASS","TOOL_ANSWERS_PASS","TASK_COUNT_PASS","REQUEST_COUNT_PASS","TOOL_COUNT_PASS","MONITOR_BATCH_PASS","MONITOR_HTTP_PASS","MONITOR_ISOLATION_PASS","ISOLATION_PASS","MODEL_UNCHANGED","AGENT_UNCHANGED","DB_INTEGRITY_PASS","QUALIFICATION_PASS")},
     "tools/public-audits/ci_status_runtime.py": {k: 1 for k in ("SNAPSHOT_PASS","ANSWER_PASS","REQUEST_COUNT_PASS","TOOL_COUNT_PASS","MONITOR_TOOL_PASS","MODEL_UNCHANGED","AGENT_UNCHANGED","ISOLATION_PASS","MONITOR_ISOLATION_PASS","QUALIFICATION_PASS")},
     "tools/public-audits/scientific_runtime.py": {k: 1 for k in ("SNAPSHOT_PASS","ANSWER_PASS","REQUEST_COUNT_PASS","TOOL_COUNT_PASS","MONITOR_TOOL_PASS","MODEL_UNCHANGED","ISOLATION_PASS","QUALIFICATION_PASS")},
