@@ -18,7 +18,23 @@ def patch(source, js):
         source=source.replace(old,new,1)
     return source
 
+def upgrade_renderer(source, previous, replacement):
+    """Replace only the exact previously installed renderer; leave layout intact."""
+    if (not previous or previous == replacement or
+            previous.count(b'function renderAgents(')!=1 or
+            replacement.count(b'function renderAgents(')!=1 or
+            source.count(b'function renderAgents(')!=1 or
+            source.count(b'renderAgents(d.agents);')!=1 or
+            source.count(previous)!=1 or replacement in source):
+        raise ValueError("Monitor renderer missing, changed or already upgraded")
+    return source.replace(previous,replacement,1)
+
 if __name__=="__main__":
-    src,js,dest=map(Path,sys.argv[1:])
+    if len(sys.argv)>1 and sys.argv[1]=="--upgrade-renderer":
+        src,previous,js,dest=map(Path,sys.argv[2:])
+        result=upgrade_renderer(src.read_bytes(),previous.read_bytes(),js.read_bytes())
+    else:
+        src,js,dest=map(Path,sys.argv[1:])
+        result=patch(src.read_bytes(),js.read_bytes())
     with dest.open("xb") as out:
-        out.write(patch(src.read_bytes(),js.read_bytes()))
+        out.write(result)
