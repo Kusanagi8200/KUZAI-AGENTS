@@ -1,16 +1,19 @@
 # **`KUZAI-AGENTS`**
 
+[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)&#8202;![STEP 05](https://img.shields.io/badge/STEP%2005-DONE-2EA043?style=flat-square)&#8202;![STEP 06](https://img.shields.io/badge/STEP%2006-DONE-2EA043?style=flat-square)
+
 Local AI Agent Orchestration Framework - Open source · Self-hosted · Python · llama.cpp · Qwen
 
 **BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
 
-[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)&#8202;![STEP 05](https://img.shields.io/badge/STEP%2005-DONE-2EA043?style=flat-square)&#8202;![STEP 06](https://img.shields.io/badge/STEP%2006-IN%20PROGRESS-DBAB09?style=flat-square)
 
 ---
 
-## **`Project status - 2026-12-20`**
+## **`Project status - 2026-12-22`**
 
 **STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A public-report reader and STEP 08B regression accepted. STEP 08C Mini-Kuzai V86 read-only integration accepted. STEP 09A bounded orchestration accepted twice. STEP 09B monitor technically accepted.**
+
+STEP 10E passed 18/18 checks ([GOGIT](https://github.com/Kusanagi8200/KUZAI-AGENTS/blob/main/reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json)); STEP 11 components and STEP 12 START/FINAL technical runtime gates are qualified ([STEP 12-03E](https://github.com/Kusanagi8200/KUZAI-AGENTS/blob/main/reports/assistant-results/history/KUZAI-AGENTS-12-03E-INTEGRATION-001.json)). INTEGRATION_PASS=1; LINKEDIN_LIVE_HEADER_VERIFIED=0; FULL_AUTOMATIC_CLOSURE=0. No new authorized START/FINAL publication was exercised.
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
@@ -20,9 +23,9 @@ KUZAI-AGENTS is an independent research and development project for controlled l
 - Qwen: Qwen3.5-9B Q4_K_M, API model ID `qwen3.5-9b-q4km`; systemd loopback API, 32768-token context, Q8 KV cache.
 - GitHub Actions: CPU-based automated tests and technical checks.
 - GOGIT: independent, allowlisted public audit reporting, with verified backups and Git publication.
-- Prototype: SQLite task state, structured synthetic tool contracts; isolated unprivileged agent runtime is deployed; further human approval gates remain planned.
+- Prototype: SQLite task state, structured synthetic tool contracts; isolated unprivileged agent runtime is deployed; root-only START and FINAL technical authorization gates are installed; full automatic closure remains unqualified.
 
-No paid AI subscription is required. The initial prototype only executes two pure arithmetic tools; deployment and real repository tools remain gated.
+No paid AI subscription is required. The initial prototype used pure arithmetic tools; later dedicated read-only report, scientific-history and CI-status profiles are qualified. Unrestricted repository access and publication remain gated.
 
 ## **`Validated installation`**
 
@@ -36,7 +39,7 @@ No paid AI subscription is required. The initial prototype only executes two pur
 | GOGIT dry-run, publication and independent remote retrieval | Passed |
 | Model tool calling | Passed synthetic single and sequential tool probes |
 | Native output capacity | 22994 input + 8192 output tokens, no truncation; 1573 MiB minimum free VRAM |
-| Agent prototype | STEP 06A live: 2 agents, 2 successful tasks, 5 requests, 3 accepted tools, 2838 tokens; isolation planned |
+| Agent prototype | Historical STEP 06A: 2 agents, 2 successful tasks, 5 requests, 3 accepted tools, 2838 tokens; subsequent runtime isolation accepted |
 
 ## **`Installation and local checks`**
 
@@ -161,8 +164,8 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 08 | Extended CI and agent workflow integration | 08A/08B/08C accepted |
 | 09A/09B | Bounded orchestration and PHP monitor | Technically accepted |
 | 10 | Extended read-only agent tools | 10A/10B/10C/10D/10E accepted |
-| 11 | Controlled Mini-Kuzai integration | Components qualified; automatic gates pending |
-| 12 | Global qualification and monitoring load tests | Planned |
+| 11 | Controlled Mini-Kuzai integration | Components qualified; STEP 12 technical runtime gates installed |
+| 12 | Global qualification and monitoring load tests | START/FINAL integration PASS; full automatic closure not qualified; remaining load tests pending |
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
 
@@ -261,6 +264,12 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 The three dedicated read-only routes were qualified against real SQLite and MONITOR batches in `KUZAI-AGENTS-11-07-FLOW-RUNTIME-001` (six metrics PASS). The pinned V86 historical receipt audit `KUZAI-AGENTS-11-09-RECEIPTS-001` reports `HISTORICAL_RECEIPTS_PASS=1`. The MONITOR renderer distinguishes retained route observations from release authorization. The deployment procedure reached GOGIT after its HTTP checks; the receipt report does not independently attest graphical deployment.
 
-START and FINAL predicates are tested components, not wired authorization gates. Historical receipt consistency does not independently verify live posts, LinkedIn headers or duplicate absence. Historical receipt status is not yet rendered in MONITOR. No V87, training, BLIND access or republication is authorized by these qualifications. Remaining integration requires trusted phase-specific evidence and explicit authorization.
+STEP 11 qualified START and FINAL predicates as components; STEP 12 subsequently installed authorization gates. Historical receipt consistency does not independently verify live posts, LinkedIn headers or duplicate absence. Historical receipt status is not yet rendered in MONITOR. No V87, training, BLIND access or republication is authorized by these qualifications. Remaining live publication qualification requires trusted phase-specific evidence and explicit authorization.
+
+#### **`STEP 12 - RUNTIME INTEGRATION / PARTIAL QUALIFICATION`**
+
+STEP 10E passed 18/18 checks ([GOGIT](https://github.com/Kusanagi8200/KUZAI-AGENTS/blob/main/reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json)); STEP 11 components and STEP 12 START/FINAL technical runtime gates are qualified ([STEP 12-03E](https://github.com/Kusanagi8200/KUZAI-AGENTS/blob/main/reports/assistant-results/history/KUZAI-AGENTS-12-03E-INTEGRATION-001.json)). INTEGRATION_PASS=1; LINKEDIN_LIVE_HEADER_VERIFIED=0; FULL_AUTOMATIC_CLOSURE=0. No new authorized START/FINAL publication was exercised.
+
+See [qualification record](docs/STEP-12-03-QUALIFICATION.md). [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN) remains independent feasibility research. [Network procedure](MAJ-THEKUZNETWORK.md).
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

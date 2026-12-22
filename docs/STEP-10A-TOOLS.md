@@ -24,12 +24,12 @@ The dedicated KUZ-AUDIT profile exposes get_gogit_monitor with no arguments, a f
 
 ## **`STEP 10C accepted`**
 
-The dedicated KUZ-MINI scientific profile reads five allowlisted V84–V86 historical reports with the pinned snapshot SHA-256. [Live scientific qualification](../reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json) passed all eight checks. The root-side provenance verification and existing profile isolation remain mandatory; no source repository access from the daemon. See [STEP 10C closure](STEP-10C-PLAN.md).
+The dedicated KUZ-MINI scientific profile reads five allowlisted V84-V86 historical reports with the pinned snapshot SHA-256. [Live scientific qualification](../reports/assistant-results/history/KUZAI-AGENTS-10C-SCIENTIFIC-RUNTIME-001.json) passed all eight checks. The root-side provenance verification and existing profile isolation remain mandatory; no source repository access from the daemon. See [STEP 10C closure](STEP-10C-PLAN.md).
 
 ## **`STEP 10D accepted`**
 
 [Live CI status qualification](../reports/assistant-results/history/KUZAI-AGENTS-10D-CI-RUNTIME-001.json) passed all ten criteria. The dedicated KUZ-CI status profile reads only the fixed fresh snapshot from an external anonymous collector; no direct GitHub access, credentials, refresh or dispatch by the agent. UNKNOWN is never PASS. Existing profiles remain unchanged.
 
-[STEP 10E](STEP-10E-PLAN.md) cross-profile qualification and monitor telemetry is in progress; installed FHC2 inventory and runtime qualification remain pending. V87 remains paused.
+[STEP 10E](STEP-10E-PLAN.md) cross-profile qualification and monitor telemetry passed all 18 live checks ([GOGIT](../reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json)). STEP 10 is technically closed. V87 remains paused.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
