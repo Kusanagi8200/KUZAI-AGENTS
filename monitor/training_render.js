@@ -41,7 +41,9 @@ function plotTraining(id, fields) {
     return;
    }
 
-   const x=20+i*(w-40)/Math.max(1,trainingHistory.length-1);
+   const first=trainingHistory[0].generated_unix;
+   const last=trainingHistory.at(-1).generated_unix;
+   const x=20+(sample.generated_unix-first)*(w-40)/Math.max(1,last-first);
    const y=h-30-(v-min)*(h-65)/span;
 
    if (started) ctx.lineTo(x,y);
@@ -68,10 +70,22 @@ function updateTrainingHistory(t) {
 
   const previous=trainingHistory.at(-1);
 
-  if (previous && t.optimizer_steps<previous.optimizer_steps)
+  if (!Number.isSafeInteger(t.generated_unix) || t.generated_unix<=0) {
    trainingHistory.length=0;
+   trainingRun=null;
+   return;
+  }
 
+  if (previous && (
+   t.optimizer_steps<previous.optimizer_steps ||
+   t.generated_unix<previous.generated_unix
+  )) trainingHistory.length=0;
+
+  const latest=trainingHistory.at(-1);
+
+  if (!latest || latest.generated_unix!==t.generated_unix)
   trainingHistory.push({
+   generated_unix:t.generated_unix,
    optimizer_steps:t.optimizer_steps,
    train_loss:t.train_loss,
    validation_loss:t.validation_loss,

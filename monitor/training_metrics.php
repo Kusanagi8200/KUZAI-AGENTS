@@ -73,6 +73,7 @@ function decodeTrainingSnapshot(string $raw, int $now): array {
         $out = [
             'available'=>true,
             'age_seconds'=>$age,
+            'generated_unix'=>$p['generated_unix'],
             'run_id'=>$run,
             'state'=>$state,
             'live'=>$live,
@@ -121,6 +122,16 @@ function collectTrainingMetrics(): array {
     $path='/var/lib/kuzai-train-export/snapshot.json';
 
     try {
+        $directory=dirname($path);
+        clearstatcache(true,$directory);
+        $parent=@lstat($directory);
+
+        if ($parent===false
+            || ($parent['mode'] & 0170000)!==0040000
+            || $parent['uid']!==0
+            || ($parent['mode'] & 0022)!==0)
+            return ['available'=>false];
+
         clearstatcache(true,$path);
         $s=@lstat($path);
 
