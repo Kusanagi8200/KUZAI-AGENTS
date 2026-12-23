@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 import urllib.request
 from core.agent_telemetry import now_ms, uid
+from core.training_live import read_live
 
 MODEL = "qwen3.5-9b-q4km"
 URL = "http://127.0.0.1:8080/v1/chat/completions"
@@ -41,6 +42,7 @@ SCIENCE_TOOLS = ("get_mini_kuzai_scientific_history",)
 SCIENCE_SNAPSHOT = Path("/opt/kuzai-agents/scientific-history.json")
 SCIENCE_SHA256 = "06ea4beb5684fa8db0a5d2b6f4fd9ab9dfaf6b79049735c60429714a7190b23c"
 TRAIN_STATUS_TOOLS = ("get_kuzai_train_status",)
+TRAIN_LIVE_TOOLS = ("get_kuzai_train_live",)
 TRAIN_STATUS_SNAPSHOT = Path("/opt/kuzai-agents/kuzai-train-status.json")
 TRAIN_STATUS_SHA256 = "e00d506059467a1ee8b7cfaa7cd42304362cbbd2a72f2c9525d27e561286bde9"
 TRAIN_STATUS_EXPECTED = {
@@ -89,6 +91,7 @@ PROFILE_AGENTS = {
     GOGIT_TOOLS: frozenset(("KUZ-AUDIT",)),
     SCIENCE_TOOLS: frozenset(("KUZ-MINI",)),
     TRAIN_STATUS_TOOLS: frozenset(("KUZ-MINI",)),
+    TRAIN_LIVE_TOOLS: frozenset(("KUZ-MINI",)),
     CI_STATUS_TOOLS: frozenset(("KUZ-CI",)),
 }
 
@@ -289,6 +292,12 @@ def read_github_ci_status():
 
 
 def tool_schema(name):
+    if name in TRAIN_LIVE_TOOLS:
+        return {"type":"function","function":{
+            "name":name,
+            "description":"Read fresh verified training telemetry. Historical is not live. No arguments or control.",
+            "parameters":{"type":"object","properties":{},
+                          "required":[],"additionalProperties":False}}}
     if name in TRAIN_STATUS_TOOLS:
         return {"type":"function","function":{"name":name,"description":"Read pinned historical KUZAI-TRAIN technical qualification and sync receipt. Live training and GPU states UNKNOWN. No arguments, refresh, control or authorization.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
     if name in CI_STATUS_TOOLS:
@@ -328,6 +337,10 @@ def dispatch(name, raw, allowed_tools=TOOL_NAMES):
         args = json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_ci_constant)
     except RecursionError as exc:
         raise ValueError("Invalid tool arguments") from exc
+    if name in TRAIN_LIVE_TOOLS:
+        if tuple(allowed_tools) != TRAIN_LIVE_TOOLS or type(args) is not dict or args:
+            raise ValueError("Training live tool requires isolated profile and empty arguments")
+        return json.dumps(read_live(),sort_keys=True)
     if name in TRAIN_STATUS_TOOLS:
         if tuple(allowed_tools) != TRAIN_STATUS_TOOLS or type(args) is not dict or args:
             raise ValueError("KUZAI-TRAIN tool accepts only its isolated profile and empty arguments")

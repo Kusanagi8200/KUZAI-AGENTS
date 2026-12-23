@@ -92,7 +92,8 @@ def denied_profiles():
         e.TOOL_NAMES:{"KUZ-AUDIT","KUZ-CI"},e.CI_ADD_TOOLS:{"KUZ-CI"},
         e.AUDIT_TOOLS:{"KUZ-AUDIT"},e.MINI_TOOLS:{"KUZ-MINI"},e.GOGIT_TOOLS:{"KUZ-AUDIT"},
         e.SCIENCE_TOOLS:{"KUZ-MINI"},e.CI_STATUS_TOOLS:{"KUZ-CI"},
-        e.TRAIN_STATUS_TOOLS:{"KUZ-MINI"}}
+        e.TRAIN_STATUS_TOOLS:{"KUZ-MINI"},
+        e.TRAIN_LIVE_TOOLS:{"KUZ-MINI"}}
     if e.PROFILE_AGENTS!=allowed:
         return False
     denied=0
@@ -103,7 +104,7 @@ def denied_profiles():
                 return False
             except ValueError:
                 denied+=1
-    return denied==15
+    return denied==17
 
 def snapshots():
     return (e.read_public_audit()==public_expected() and e.read_mini_kuzai()==mini_expected()
