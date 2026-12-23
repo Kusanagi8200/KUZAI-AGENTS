@@ -25,7 +25,7 @@ function decodeAgentSnapshot(string $raw, int $nowMs): array {
     $unavailable = ['available'=>false];
     $agents = ['KUZ-AUDIT','KUZ-MINI','KUZ-CI'];
     $tools = ['add_numbers','multiply_numbers','get_public_audit','get_mini_kuzai_v86',
-        'get_gogit_monitor','get_mini_kuzai_scientific_history','get_github_ci_status','get_kuzai_train_status','UNKNOWN'];
+        'get_gogit_monitor','get_mini_kuzai_scientific_history','get_github_ci_status','get_kuzai_train_status','get_kuzai_train_live','UNKNOWN'];
     try {
         if (strlen($raw) > 2097152) return $unavailable;
         $d = json_decode($raw, false, 32, JSON_THROW_ON_ERROR);
