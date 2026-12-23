@@ -1,0 +1,38 @@
+GOGIT_LITE=1
+TIMESTAMP_UTC=2026-12-23T16:42:43Z
+SOURCE_COMMIT=b11a52dde3fae31ba5807640187b180fbdb1e537
+
+
+
+##### SECTION RESULTS FOR ASSISTANT ######
+STEP_ID=KUZAI-TRAIN-05K-07E
+=== MONITOR ANCHORS ===
+3:require __DIR__ . '/app/llm_metrics.php';
+4:require __DIR__ . '/app/system_metrics.php';
+5:require __DIR__ . '/app/agent_metrics.php';
+12:    echo json_encode(['timestamp' => microtime(true), 'llm' => collectLlmMetrics(), 'system' => collectSystemMetrics(), 'gpu' => collectGpuMetrics(), 'agents' => collectAgentMetrics()], JSON_THROW_ON_ERROR);
+4602:<h2>LIVE / GENERATION</h2><section id="live"></section><canvas id="history" width="1000" height="260" style="width:100%;height:260px;background:#192330;margin-top:12px" aria-label="One hour decode rate history"></canvas><h2>KUZAI / AGENTS</h2><section id="agents"></section>
+4603:<h2>LLM / HISTORICAL COUNTERS & REQUESTS</h2><section id="llm"></section>
+4604:<h2>GPU / NVIDIA</h2><section id="gpu"></section>
+4605:<h2>HOST / LINUX</h2><section id="host"></section>
+4606:<h2>NETWORK / INTERFACES</h2><section id="network"></section>
+4632:function render(id,items){
+4707:async function refresh(){
+4712:  renderAgents(d.agents);
+=== GRAPH SUPPORT ===
+4534:main .metric:not(:first-child), main canvas {
+4602:<h2>LIVE / GENERATION</h2><section id="live"></section><canvas id="history" width="1000" height="260" style="width:100%;height:260px;background:#192330;margin-top:12px" aria-label="One hour decode rate history"></canvas><h2>KUZAI / AGENTS</h2><section id="agents"></section>
+4618: const canvas=document.getElementById("history"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+=== RUNTIME ===
+PHP 8.3.6 (cli) (built: Sep  2 2026 12:56:02) (NTS)
+root:root 644 /var/www/html/KUZAI-MONITOR/index.php
+root:root 755 /var/www/html/KUZAI-MONITOR/app
+=== EXISTING SNAPSHOT DIRECTORIES ===
+kuzai-agents:www-data 2750 /var/lib/kuzai-monitor-export
+=== GIT ===
+b11a52dde3fae31ba5807640187b180fbdb1e537
+STEP_STATUS=PASS
+TRAINING_STARTED=0
+BLIND_ACCESS=0
+V87_STARTED=0
+NEXT_ACTION=IMPLEMENT_PHP_AND_JS
