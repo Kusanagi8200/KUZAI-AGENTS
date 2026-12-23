@@ -272,4 +272,8 @@ STEP 10E passed 18/18 checks ([GOGIT](https://github.com/Kusanagi8200/KUZAI-AGEN
 
 See [qualification record](docs/STEP-12-03-QUALIFICATION.md). [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN) remains independent feasibility research. [Network procedure](MAJ-THEKUZNETWORK.md).
 
+#### **`KUZAI-TRAIN STEP 05B - READ-ONLY AGENT BINDING`**
+
+[Historical KUZAI-TRAIN binding](docs/STEP-05B-KUZAI-TRAIN-BINDING.md) adds an isolated KUZ-MINI profile and read-only bounded projection with provenance. The monitor recognizes the consultation event, not live training state. CPU qualification only; no runtime deployment or V87 authorization.
+
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
