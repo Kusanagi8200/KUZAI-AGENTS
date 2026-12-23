@@ -14,6 +14,19 @@ function decodeTrainingSnapshot(string $raw, int $now): array {
     try {
         if (strlen($raw)>1048576) return $unavailable;
 
+        $raw = rtrim($raw, "\r\n");
+
+        if (preg_match(
+            '/\A\{"payload":(\{.*\}),"schema_version":1,"sha256":"([0-9a-f]{64})"\}\z/sD',
+            $raw,
+            $matches
+        ) !== 1) return $unavailable;
+
+        if (!hash_equals(
+            $matches[2],
+            hash('sha256',$matches[1])
+        )) return $unavailable;
+
         $d = json_decode($raw,true,32,JSON_THROW_ON_ERROR);
         $p = $d['payload'] ?? null;
 
@@ -49,6 +62,13 @@ function decodeTrainingSnapshot(string $raw, int $now): array {
         if (!is_string($run)
             || preg_match('/\A[a-zA-Z0-9_-]{1,80}\z/',$run)!==1)
             return $unavailable;
+
+        if ($live && (
+            ($o['source_verified'] ?? null)!==true
+            || ($o['process_verified'] ?? null)!==true
+            || ($o['metrics']['temporal_verified'] ?? null)!==true
+            || ($o['metrics']['metrics_fresh'] ?? null)!==true
+        )) return $unavailable;
 
         $out = [
             'available'=>true,

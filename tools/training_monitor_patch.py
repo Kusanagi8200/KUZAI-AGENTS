@@ -24,6 +24,9 @@ def patch(source, renderer):
             b'<h2>KUZAI / AGENTS</h2><section id="agents"></section>'
             + bytes([10])
             + b'<h2>KUZAI / TRAINING</h2><section id="training"></section>'
+            + b'<canvas id="training-loss" width="1000" height="220" style="width:100%;height:220px;background:#192330" aria-label="Training loss"></canvas>'
+            + b'<canvas id="training-rate" width="1000" height="220" style="width:100%;height:220px;background:#192330" aria-label="Training throughput"></canvas>'
+            + b'<canvas id="training-progress" width="1000" height="220" style="width:100%;height:220px;background:#192330" aria-label="Training progression"></canvas>'
         ),
         (
             b'async function refresh(){',
