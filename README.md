@@ -289,8 +289,6 @@ The restricted historical consultation route is deployed on FHC2.
 
 [Integration qualification](https://github.com/Kusanagi8200/KUZAI-TRAIN/blob/main/reports/assistant-results/history/KUZAI-TRAIN-05J-INTEGRATION-QUALIFICATION-001.txt).
 
-STEP 05K will extend the existing KUZAI-MONITOR application with
-read-only live training supervision. This is planned work, not a
-deployed feature. No training, BLIND access or V87 start is authorized.
+STEP 05K read-only training telemetry installation is closed with reservations (2026-12-23). Exporter, tool transport and monitor integration are qualified; exact LLM answer conformity and live training graphs remain unqualified. Explicit binding to the next authorized run is required. See [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN#readme). No training, BLIND access or V87 start is authorized.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
