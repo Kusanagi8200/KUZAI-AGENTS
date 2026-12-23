@@ -122,16 +122,34 @@ def scientific_audit():
     return {"accepted":1,"answer_pass":int(answer_ok and events==[(SCIENCE_TOOLS[0],"accepted")] and requests==2),"requests":requests,"tools":len(events),"batch_id":batch}
 
 def train_status_audit():
+    try:
+        snapshot=read_train_status()
+    except (OSError,ValueError,TypeError):
+        return {"accepted":0,"answer_pass":0,"requests":0,"tools":0}
     batch=uid()
-    expected=len(read_train_status()["qualification"])
+    expected=snapshot["qualification"]["historical_gpu_total_mib"]
+    calls=0
     def transport(messages):
-        return stream_request(messages,tool_names=TRAIN_STATUS_TOOLS)
+        import json
+        nonlocal calls
+        calls+=1
+        if calls==1:
+            choice={"type":"function","function":{"name":TRAIN_STATUS_TOOLS[0]}}
+        elif calls==2:
+            if messages[-1].get("role")!="tool":
+                raise ValueError("Missing KUZAI-TRAIN tool result")
+            if json.loads(messages[-1]["content"])!=snapshot:
+                raise ValueError("KUZAI-TRAIN payload mismatch")
+            choice="none"
+        else:
+            raise ValueError("Unexpected KUZAI-TRAIN turn")
+        return stream_request(messages,tool_names=TRAIN_STATUS_TOOLS,tool_choice=choice)
     transport.transport_kind="sse"
     answer_ok=0
     with Telemetry(DB) as t:
         engine=AgentEngine(t,transport,batch_id=batch,allowed_tools=TRAIN_STATUS_TOOLS)
         try:
-            answer=engine.run("KUZ-MINI","Call get_kuzai_train_status exactly once with empty arguments. Count the entries in qualification. Reply only with that integer.","How many entries are in the qualification object of the historical KUZAI-TRAIN snapshot?")
+            answer=engine.run("KUZ-MINI","Use the supplied tool. Return only the exact integer value of qualification.historical_gpu_total_mib from its result.","What is the historical GPU total memory in MiB?")
             answer_ok=int(answer==str(expected))
         except (OSError,ValueError,TypeError,KeyError,IndexError):
             pass
