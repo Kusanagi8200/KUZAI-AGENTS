@@ -6,7 +6,8 @@ function agentToolDescription(x) {
   get_mini_kuzai_v86:'Historical V86 projection',
   get_gogit_monitor:'Historical GOGIT projection',
   get_mini_kuzai_scientific_history:'Historical scientific projection',
-  get_github_ci_status:'Observed CI status / current source freshness unknown / not HEAD'
+  get_github_ci_status:'Observed CI status / current source freshness unknown / not HEAD',
+  get_kuzai_train_status:'Historical KUZAI-TRAIN qualification / live training and resources unknown'
  };
  const name=Object.hasOwn(descriptions,x?.tool_name)?x.tool_name:'UNKNOWN';
  if (name==='UNKNOWN') return 'UNKNOWN / unclassified tool (not PASS)';
@@ -30,6 +31,10 @@ function renderAgents(a) {
    t.tools[0].turn===1 && t.tools[0].status==='accepted';
   cards.push(['DEV-FLOW / '+id,observed?'Observed / not release authorization':'Not qualified in retained telemetry']);
  }
+ const train=a.snapshot.tasks.find(t=>t.agent_id==='KUZ-MINI' && t.tools.some(x=>x.tool_name==='get_kuzai_train_status'));
+ const trainRead=train?.status==='success' && train.requests.length===2 && train.requests.every(r=>r.status==='ok') &&
+  train.tools.length===1 && train.tools[0].turn===1 && train.tools[0].status==='accepted';
+ cards.push(['KUZAI-TRAIN / consultation',trainRead?'Historical read observed / live training and resources unknown':'Not qualified in retained telemetry / live state unknown']);
  cards.push(['DEV-FLOW / publication evidence','Not verified by live agent telemetry'],
   ['DEV-FLOW / START and FINAL','External authorization required']);
  for (const id of a.snapshot.agents) {

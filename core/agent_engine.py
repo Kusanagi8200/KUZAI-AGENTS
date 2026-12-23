@@ -40,6 +40,35 @@ GOGIT_KEYS = frozenset("AGENTS_ACTIVE APACHE_READ_PASS APACHE_WRITE_DENIED DB_PR
 SCIENCE_TOOLS = ("get_mini_kuzai_scientific_history",)
 SCIENCE_SNAPSHOT = Path("/opt/kuzai-agents/scientific-history.json")
 SCIENCE_SHA256 = "06ea4beb5684fa8db0a5d2b6f4fd9ab9dfaf6b79049735c60429714a7190b23c"
+TRAIN_STATUS_TOOLS = ("get_kuzai_train_status",)
+TRAIN_STATUS_SNAPSHOT = Path("/opt/kuzai-agents/kuzai-train-status.json")
+TRAIN_STATUS_SHA256 = "e00d506059467a1ee8b7cfaa7cd42304362cbbd2a72f2c9525d27e561286bde9"
+TRAIN_STATUS_EXPECTED = {
+    "schema_version": 1,
+    "project": "KUZAI-TRAIN",
+    "historical": True,
+    "live_training_state": "UNKNOWN",
+    "live_resource_state": "UNKNOWN",
+    "provenance": {
+        "runtime_step": "KUZAI-TRAIN-03-RUNTIME-QUALIFICATION-001",
+        "contract_step": "KUZAI-TRAIN-04-RESOURCE-TELEMETRY-CONTRACT-001",
+        "receipt_qualification_step": "KUZAI-TRAIN-04B-SYNC-RECEIPT-001",
+        "receipt_publication_commit": "129eb0a3349846d9f1504b8cfa5a3a9f381694a4",
+        "receipt_source_commit": "f46d7f573fa6aa2f323bde5544bf5907b0de2186",
+        "agents_source_commit": "61273ea9dc699cd24c1071a0c28b36f168265da5"
+    },
+    "qualification": {
+        "cuda_synthetic_probe_pass": 1,
+        "bf16_synthetic_probe_pass": 1,
+        "resource_telemetry_fixture_pass": 1,
+        "sync_receipt_pass": 1,
+        "cpu_tests_passed": 91,
+        "historical_gpu_total_mib": 8151,
+        "historical_gpu_free_mib": 1667,
+        "training_started_in_technical_step": 0,
+        "v87_started_in_technical_step": 0
+    }
+}
 MINI_TOOLS = ("get_mini_kuzai_v86",)
 MINI_SNAPSHOT = Path("/opt/kuzai-agents/mini-kuzai-v86.json")
 MINI_KEYS = frozenset({"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS",
@@ -59,6 +88,7 @@ PROFILE_AGENTS = {
     MINI_TOOLS: frozenset(("KUZ-MINI",)),
     GOGIT_TOOLS: frozenset(("KUZ-AUDIT",)),
     SCIENCE_TOOLS: frozenset(("KUZ-MINI",)),
+    TRAIN_STATUS_TOOLS: frozenset(("KUZ-MINI",)),
     CI_STATUS_TOOLS: frozenset(("KUZ-CI",)),
 }
 
@@ -137,6 +167,43 @@ def read_scientific_history():
     if type(data) is not dict or set(data)!={"schema_version","historical","provenance_links_verified","reports"} or type(data["schema_version"]) is not int or data["schema_version"]!=1 or data["historical"] is not True or data["provenance_links_verified"] is not True or type(data["reports"]) is not dict or len(data["reports"])!=5:
         raise ValueError("Scientific snapshot schema mismatch")
     return data
+
+def validate_train_status(data):
+    if (type(data) is not dict or data != TRAIN_STATUS_EXPECTED
+            or type(data["schema_version"]) is not int
+            or data["historical"] is not True
+            or type(data["qualification"]) is not dict
+            or any(type(v) is not int for v in data["qualification"].values())):
+        raise ValueError("KUZAI-TRAIN historical snapshot mismatch")
+    return data
+
+
+def read_train_status():
+    parent = os.open(TRAIN_STATUS_SNAPSHOT.parent,
+                     os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+    try:
+        directory = os.fstat(parent)
+        if directory.st_uid != 0 or directory.st_gid != 0 or directory.st_mode & 0o022:
+            raise ValueError("Untrusted KUZAI-TRAIN snapshot directory")
+        fd = os.open(TRAIN_STATUS_SNAPSHOT.name,
+                     os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC, dir_fd=parent)
+        with os.fdopen(fd, "rb") as stream:
+            st = os.fstat(stream.fileno())
+            if (not stat.S_ISREG(st.st_mode) or st.st_uid != 0 or st.st_gid != 0
+                    or stat.S_IMODE(st.st_mode) != 0o644 or not 0 < st.st_size <= 4096):
+                raise ValueError("Untrusted KUZAI-TRAIN snapshot")
+            raw = stream.read(4097)
+            after = os.fstat(stream.fileno())
+            if len(raw) != st.st_size or any(getattr(after,k) != getattr(st,k) for k in
+                    ("st_size","st_mtime_ns","st_ctime_ns","st_uid","st_gid","st_mode")):
+                raise ValueError("KUZAI-TRAIN snapshot changed")
+    finally:
+        os.close(parent)
+    if hashlib.sha256(raw).hexdigest() != TRAIN_STATUS_SHA256:
+        raise ValueError("KUZAI-TRAIN snapshot digest mismatch")
+    return validate_train_status(json.loads(raw, object_pairs_hook=unique_object,
+                                            parse_constant=invalid_ci_constant))
+
 
 def ci_need(ok):
     if not ok:
@@ -222,6 +289,8 @@ def read_github_ci_status():
 
 
 def tool_schema(name):
+    if name in TRAIN_STATUS_TOOLS:
+        return {"type":"function","function":{"name":name,"description":"Read pinned historical KUZAI-TRAIN technical qualification and sync receipt. Live training and GPU states UNKNOWN. No arguments, refresh, control or authorization.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
     if name in CI_STATUS_TOOLS:
         return {"type":"function","function":{"name":name,"description":"Read five fixed observed public CI status entries; not current HEAD or authorization. UNKNOWN is not PASS. No arguments or refresh.","parameters":{"type":"object","properties":{},"required":[],"additionalProperties":False}}}
     if name in SCIENCE_TOOLS:
@@ -259,6 +328,10 @@ def dispatch(name, raw, allowed_tools=TOOL_NAMES):
         args = json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_ci_constant)
     except RecursionError as exc:
         raise ValueError("Invalid tool arguments") from exc
+    if name in TRAIN_STATUS_TOOLS:
+        if tuple(allowed_tools) != TRAIN_STATUS_TOOLS or type(args) is not dict or args:
+            raise ValueError("KUZAI-TRAIN tool accepts only its isolated profile and empty arguments")
+        return json.dumps(read_train_status(),sort_keys=True)
     if name in CI_STATUS_TOOLS:
         if tuple(allowed_tools) != CI_STATUS_TOOLS or type(args) is not dict or args:
             raise ValueError("CI status tool accepts only its isolated profile and empty arguments")
