@@ -270,10 +270,27 @@ STEP 11 qualified START and FINAL predicates as components; STEP 12 subsequently
 
 STEP 10E passed 18/18 checks ([GOGIT](https://github.com/Kusanagi8200/KUZAI-AGENTS/blob/main/reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json)); STEP 11 components and STEP 12 START/FINAL technical runtime gates are qualified ([STEP 12-03E](https://github.com/Kusanagi8200/KUZAI-AGENTS/blob/main/reports/assistant-results/history/KUZAI-AGENTS-12-03E-INTEGRATION-001.json)). INTEGRATION_PASS=1; LINKEDIN_LIVE_HEADER_VERIFIED=0; FULL_AUTOMATIC_CLOSURE=0. No new authorized START/FINAL publication was exercised.
 
-See [qualification record](docs/STEP-12-03-QUALIFICATION.md). [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN) remains independent feasibility research. [Network procedure](MAJ-THEKUZNETWORK.md).
+See [qualification record](docs/STEP-12-03-QUALIFICATION.md). [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN) provides the technical training support layer for MINI-KUZAI. [Network procedure](MAJ-THEKUZNETWORK.md).
 
 #### **`KUZAI-TRAIN STEP 05B - READ-ONLY AGENT BINDING`**
 
-[Historical KUZAI-TRAIN binding](docs/STEP-05B-KUZAI-TRAIN-BINDING.md) adds an isolated KUZ-MINI profile and read-only bounded projection with provenance. The monitor recognizes the consultation event, not live training state. CPU qualification only; no runtime deployment or V87 authorization.
+[Historical KUZAI-TRAIN binding](docs/STEP-05B-KUZAI-TRAIN-BINDING.md) adds an isolated KUZ-MINI profile and read-only bounded projection with provenance. The monitor recognizes the consultation event, not live training state. Initial CPU qualification was followed by controlled FHC2 deployment and STEP 05J runtime acceptance. No V87 authorization.
+
+#### **`KUZAI-TRAIN STEP 05J - RUNTIME ACCEPTANCE`**
+
+The restricted historical consultation route is deployed on FHC2.
+
+- 190 local CPU tests and remote CI passed.
+- Three controlled runtime consultations passed.
+- Monitor matched three batches, six requests and three tool events.
+- SQLite integrity, PHP and HTTP checks passed.
+- Model server PID remained unchanged during deployment.
+- Initial automatic tool-selection and answer failures remain documented.
+
+[Integration qualification](https://github.com/Kusanagi8200/KUZAI-TRAIN/blob/main/reports/assistant-results/history/KUZAI-TRAIN-05J-INTEGRATION-QUALIFICATION-001.txt).
+
+STEP 05K will extend the existing KUZAI-MONITOR application with
+read-only live training supervision. This is planned work, not a
+deployed feature. No training, BLIND access or V87 start is authorized.
 
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
