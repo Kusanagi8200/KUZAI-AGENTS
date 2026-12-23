@@ -1,0 +1,5 @@
+#### **`KUZAI-TRAIN STEP 05C / READ-ONLY DEPLOYMENT PREFLIGHT`**
+
+The group synchronization receipt is published in KUZAI-TRAIN at commit `de0d4c3050b4ed7739e109401417cc3705723cd9`. This FHC2 root preflight checks the synchronized TRAIN checkout, the pinned STEP 05B source, the installed runtime and monitor baseline, the exact renderer replacement in memory, PHP syntax, idle database, protected target directories, existing service state, historical projection bytes and stable agent/model PIDs. It publishes only bounded numeric metrics via the existing GOGIT publisher; failure remains reportable and no production changes are made. The database connection is read-only. No model request, inference restart, trainer, BLIND access or V87 start. The next deployment requires separate review and explicit authorization, with timestamped backups and verified rollback. A renderer mismatch is a blocker, not permission to overwrite local customizations.
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
