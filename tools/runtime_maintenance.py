@@ -157,7 +157,7 @@ def main():
     require(run("git","-C",str(REPO),"branch","--show-current")=="main","WRONG_BRANCH")
     require(not run("git","-C",str(REPO),"status","--porcelain","--untracked-files=all"),"DIRTY_REPO")
     require(run("git","-C",str(REPO),"rev-parse","HEAD")==run("git","-C",str(REPO),"rev-parse","origin/main"),"GIT_NOT_SYNCED")
-    pid=run("systemctl","show","llama-server-a.service","-p","MainPID","--value")
+    pid=run("systemctl","show","kuz-tensa.service","-p","MainPID","--value")
     require(int(pid)>0,"LLAMA_NOT_ACTIVE")
     require(control("health").get("accepted")==1,"RUNTIME_NOT_READY")
     require(DB.is_file() and not DB.is_symlink() and DB.stat().st_mode & 0o777==0o600,"INVALID_DB")
@@ -168,7 +168,7 @@ def main():
         update()
     else:
         recover()
-    require(run("systemctl","show","llama-server-a.service","-p","MainPID","--value")==pid,"LLAMA_PID_CHANGED")
+    require(run("systemctl","show","kuz-tensa.service","-p","MainPID","--value")==pid,"LLAMA_PID_CHANGED")
 
 if __name__=="__main__":
     main()

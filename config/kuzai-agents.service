@@ -1,6 +1,6 @@
 [Unit]
 Description=KUZAI-AGENTS isolated synthetic runtime
-After=llama-server-a.service
+After=kuz-tensa.service
 
 [Service]
 Type=simple

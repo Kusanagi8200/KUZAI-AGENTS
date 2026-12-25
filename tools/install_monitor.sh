@@ -1,4 +1,11 @@
 #!/bin/bash
+
+# KUZAI_EXTENSA_INSTALL_GUARD
+if systemctl is-active --quiet kuz-tensa.service; then
+    echo "Legacy monitor installer is incompatible with Extensa."
+    echo "Use the qualified KUZAI-MONITOR repository."
+    exit 1
+fi
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."

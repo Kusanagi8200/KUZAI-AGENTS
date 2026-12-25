@@ -1,4 +1,4 @@
-"""Bounded SSE transport for local llama.cpp tool calls and telemetry."""
+"""Bounded SSE transport for local Extensa tool calls and telemetry."""
 import json
 import time
 import urllib.request

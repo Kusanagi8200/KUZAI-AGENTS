@@ -11,8 +11,8 @@ import urllib.request
 from core.agent_telemetry import now_ms, uid
 from core.training_live import read_live
 
-MODEL = "qwen3.5-9b-q4km"
-URL = "http://127.0.0.1:8080/v1/chat/completions"
+MODEL = "qwen4-35b-a3b"
+URL = "http://127.0.0.1:8087/v1/chat/completions"
 MAX_TURNS = 4
 MAX_OUTPUT = 512
 MAX_RESPONSE = 1_048_576

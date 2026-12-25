@@ -74,7 +74,7 @@ def main():
     require(account_absent(),"RUNTIME_ACCOUNT_EXISTS")
     require(all(not p.exists() and not p.is_symlink() for p in (CODE,STATE,RUN,UNIT)),"RUNTIME_PATH_EXISTS")
     require(run("systemctl","show",SERVICE,"-p","LoadState","--value")=="not-found","RUNTIME_UNIT_EXISTS")
-    require(run("systemctl","is-active","llama-server-a.service")=="active","LLAMA_NOT_ACTIVE")
+    require(run("systemctl","is-active","kuz-tensa.service")=="active","LLAMA_NOT_ACTIVE")
     require(Path("/usr/bin/python3").is_file() and Path("/usr/sbin/nologin").is_file(),"SYSTEM_PREREQUISITES")
     for p in (*CODE_FILES,"config/kuzai-agents.service"):
         src=REPO/p
