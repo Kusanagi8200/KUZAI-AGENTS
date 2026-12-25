@@ -1,5 +1,9 @@
 # **`KUZAI-AGENTS`**
 
+<!-- KUZAI-INFERENCE-ARCHITECTURE -->
+**Shared inference architecture:** [Extensa / Qwen4 integration decision](INFERENCE-ARCHITECTURE.md).
+
+
 [![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)&#8202;![STEP 05](https://img.shields.io/badge/STEP%2005-DONE-2EA043?style=flat-square)&#8202;![STEP 06](https://img.shields.io/badge/STEP%2006-DONE-2EA043?style=flat-square)
 
 Local AI Agent Orchestration Framework - Open source · Self-hosted · Python · llama.cpp · Qwen
