@@ -6,4 +6,6 @@ The new offline root exporter reads five exact public report blobs from pinned K
 
 The agent telemetry, SQLite read-only exporter, PHP strict boundary and JavaScript renderer allowlist this new consultation event. The Monitor labels observed reads as historical, not proof of training state or authorization. Existing DEV-FLOW routes and schema version are unchanged. Existing services, control socket/daemon command allowlist, installer and production files are not changed in this step. No live agent call or deployment; the next step requires an explicitly approved controlled runtime binding and protected snapshot export, with backup and service validation. V87 remains prohibited.
 
+---
+
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

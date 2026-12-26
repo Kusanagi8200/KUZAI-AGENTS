@@ -155,3 +155,7 @@ The historical monitor installer is blocked while Extensa is active
 to prevent restoration of incompatible llama.cpp collectors.
 A complete Extensa-native reinstall procedure remains pending.
 <!-- KUZAI-EXTENSA-OPERATIONAL-END -->
+
+---
+
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**

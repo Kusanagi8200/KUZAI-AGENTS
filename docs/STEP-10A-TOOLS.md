@@ -32,4 +32,6 @@ The dedicated KUZ-MINI scientific profile reads five allowlisted V84-V86 histori
 
 [STEP 10E](STEP-10E-PLAN.md) cross-profile qualification and monitor telemetry passed all 18 live checks ([GOGIT](../reports/assistant-results/history/KUZAI-AGENTS-10E-CROSS-PROFILE-RUNTIME-001.json)). STEP 10 is technically closed. V87 remains paused.
 
+---
+
 ##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
