@@ -1,10 +1,16 @@
 #### **`KUZAI-AGENTS`**
 
-[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![LLAMA.CPP](https://img.shields.io/badge/LLAMA.CPP-2EA043?style=flat-square)&#8202;![QWEN3](https://img.shields.io/badge/QWEN3-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)&#8202;![STEP 05](https://img.shields.io/badge/STEP%2005-DONE-2EA043?style=flat-square)&#8202;![STEP 06](https://img.shields.io/badge/STEP%2006-DONE-2EA043?style=flat-square)
+[![GITHUB](https://img.shields.io/badge/GITHUB-555555?style=flat-square&logo=github&logoColor=white)](https://github.com/Kusanagi8200/KUZAI-AGENTS)&#8202;![KUZAI-AGENTS](https://img.shields.io/badge/KUZAI--AGENTS-FFFFFF?style=flat-square)&#8202;![PYTHON](https://img.shields.io/badge/PYTHON-2EA043?style=flat-square)&#8202;![EXTENSA](https://img.shields.io/badge/EXTENSA-v0.8.2-2EA043?style=flat-square)&#8202;![QWEN4-35B-A3B](https://img.shields.io/badge/QWEN4--35B--A3B-NVFP4-2EA043?style=flat-square)&#8202;![CUDA](https://img.shields.io/badge/CUDA-2EA043?style=flat-square)&#8202;![GOGIT](https://img.shields.io/badge/GOGIT-2EA043?style=flat-square)&#8202;![GITHUB ACTIONS](https://img.shields.io/badge/GITHUB%20ACTIONS-2EA043?style=flat-square)&#8202;![SELF-HOSTED](https://img.shields.io/badge/SELF--HOSTED-555555?style=flat-square)&#8202;![STEP 04](https://img.shields.io/badge/STEP%2004-DONE-D73A49?style=flat-square)&#8202;![STEP 05](https://img.shields.io/badge/STEP%2005-DONE-2EA043?style=flat-square)&#8202;![STEP 06](https://img.shields.io/badge/STEP%2006-DONE-2EA043?style=flat-square)
 
-Local AI Agent Orchestration Framework - Open source · Self-hosted · Python · llama.cpp · Qwen
+KUZAI-AGENTS is the self-hosted Python orchestration framework of THE KUZ NETWORK. It connects supervised local agents to the shared KUZ-TENSA inference service, powered by Extensa v0.8.2 and Qwen4-35B-A3B NVFP4.
+
+The framework supports bounded tool execution, REST and SSE streaming, repository audits, CI analysis, persistent SQLite telemetry and operator-controlled technical workflows. Scientific decisions, training and publication remain subject to explicit authorization.
 
 **BUILD LOCAL. KEEP CONTROL. OWN THE STACK.**
+
+<p align="center">
+  <img src="KUZ-AGENTS.png" alt="KUZAI-AGENTS - local agent orchestration architecture" width="100%">
+</p>
 
 
 ---
@@ -36,8 +42,9 @@ KUZAI-AGENTS is an independent research and development project for controlled l
 
 #### **`ARCHITECTURE`**
 
-- FHC2: local Python orchestration and GPU inference through the existing llama.cpp service.
-- Qwen: Qwen3.5-9B Q4_K_M, API model ID `qwen3.5-9b-q4km`; systemd loopback API, 32768-token context, Q8 KV cache.
+- FHC2: local Python orchestration and GPU inference through the shared Extensa v0.8.2 service (`kuz-tensa.service`).
+- Model: Qwen4-35B-A3B NVFP4, DFlash2 speculative decoding and INT8 KV cache; OpenAI-compatible loopback API at `127.0.0.1:8087`, 16,384-token production context and 131,072-token experimental qualification.
+- Agent REST and SSE tool execution qualified against Extensa. No automatic fallback; see [shared inference architecture](INFERENCE-ARCHITECTURE.md).
 - GitHub Actions: CPU-based automated tests and technical checks.
 - GOGIT: independent, allowlisted public audit reporting, with verified backups and Git publication.
 - Prototype: SQLite task state, structured synthetic tool contracts; isolated unprivileged agent runtime is deployed; root-only START and FINAL technical authorization gates are installed; full automatic closure remains unqualified.
@@ -58,7 +65,7 @@ No paid AI subscription is required. The initial prototype used pure arithmetic 
 | --- | --- |
 | FHC2 Ubuntu 24.04.5 LTS, Intel i9-13900H, 32 GB RAM, RTX 5060 Laptop 8 GB | Validated |
 | Python 3.12.3, isolated virtual environment, SQLite 3.45.1 | Validated |
-| Existing llama.cpp API health and model discovery | Validated |
+| Historical llama.cpp API health and model discovery (pre-migration) | Validated |
 | Git repository and main branch synchronization | Validated at STEP 04W before this documentation update |
 | GitHub Actions CPU CI | Passed for publisher commit |
 | GOGIT dry-run, publication and independent remote retrieval | Passed |
@@ -205,7 +212,7 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - [STEP 06B live audit](reports/assistant-results/history/KUZAI-AGENTS-06B-RUNTIME-TELEMETRY-001.json): 5/5 streaming requests, TTFT 102 to 558 ms, 5 global GPU samples, 1571 MiB minimum free VRAM, zero sampler errors.
 - Proposed service: `kuzai-agents.service`, dedicated non-login account, root-owned code in `/opt/kuzai-agents`, private state in `/var/lib/kuzai-agents`, root-only administrative UNIX socket in `/run/kuzai-agents`.
 - Systemd hardening, no GPU device access, loopback-only IP policy and capped CPU/RAM/task counts. Live validation includes a fixed local network canary and an unprivileged peer rejection test. The service idles until a root-only synthetic self-test is requested. No general shell, Git, file or arbitrary network tools are exposed.
-- The deployment does not modify llama.cpp. Existing prototype telemetry is preserved separately. The service database and root-side GOGIT publisher remain isolated; a separate future host sampler will provide continuous global GPU monitoring.
+- The agent deployment does not modify the shared inference engine. Existing prototype telemetry is preserved separately. The service database and root-side GOGIT publisher remain isolated; a separate future host sampler will provide continuous global GPU monitoring.
 
 
 </details>
@@ -248,7 +255,7 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 Telemetry is a core engine requirement, not a later UI dependency. The deployed PHP monitor extends the existing KUZAI-MONITOR dashboard.
 
 - Correlate agent, task, session, request and tool-call IDs. Record input, output and total tokens, generation and prompt-processing throughput, TTFT, latency, context usage and errors when supported by the backend.
-- Distinguish global llama.cpp counters from per-request and per-agent measurements. Validate concurrent attribution and mark unavailable measurements explicitly.
+- Distinguish global Extensa counters from per-request and per-agent measurements. Validate concurrent attribution and mark unavailable measurements explicitly.
 - Collect CPU, RAM, GPU utilization, VRAM, temperature, power, slots and request activity. Provide live and historical per-agent and system views.
 - Use bounded asynchronous collection, SQLite WAL, configurable retention and a read-only local supervision API. Measure monitoring overhead and dropped events.
 - The PHP/JavaScript dashboard is deployed; versioned installation components reside in `monitor/` and `tools/`. Its failure must not stop agents.
