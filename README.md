@@ -9,6 +9,15 @@ Local AI Agent Orchestration Framework - Open source · Self-hosted · Python ·
 
 ---
 
+#### **`TABLE OF CONTENTS`**
+
+Select a section to expand or collapse its contents. All sections are closed by default.
+
+<details>
+<summary><strong><code>PROJECT STATUS - 2026-12-22</code></strong></summary>
+
+---
+
 #### **`PROJECT STATUS - 2026-12-22`**
 
 **STEP 05 complete - Qwen3.5 production inference qualified. STEP 06 complete - synthetic agent engine, streaming and persistent telemetry accepted. STEP 07 complete; STEP 08A public-report reader and STEP 08B regression accepted. STEP 08C Mini-Kuzai V86 read-only integration accepted. STEP 09A bounded orchestration accepted twice. STEP 09B monitor technically accepted.**
@@ -17,6 +26,11 @@ STEP 10E passed 18/18 checks ([GOGIT](https://github.com/Kusanagi8200/KUZAI-AGEN
 
 KUZAI-AGENTS is an independent research and development project for controlled local AI agents. Its goal is to automate technical audits, CI analysis and documentation, then progressively introduce supervised development workflows. It is designed to complement Mini-Kuzai without changing its scientific protocol or starting V87.
 
+
+</details>
+
+<details>
+<summary><strong><code>ARCHITECTURE</code></strong></summary>
 
 ---
 
@@ -30,6 +44,11 @@ KUZAI-AGENTS is an independent research and development project for controlled l
 
 No paid AI subscription is required. The initial prototype used pure arithmetic tools; later dedicated read-only report, scientific-history and CI-status profiles are qualified. Unrestricted repository access and publication remain gated.
 
+
+</details>
+
+<details>
+<summary><strong><code>VALIDATED INSTALLATION</code></strong></summary>
 
 ---
 
@@ -48,6 +67,11 @@ No paid AI subscription is required. The initial prototype used pure arithmetic 
 | Agent prototype | Historical STEP 06A: 2 agents, 2 successful tasks, 5 requests, 3 accepted tools, 2838 tokens; subsequent runtime isolation accepted |
 
 
+</details>
+
+<details>
+<summary><strong><code>INSTALLATION AND LOCAL CHECKS</code></strong></summary>
+
 ---
 
 #### **`INSTALLATION AND LOCAL CHECKS`**
@@ -64,6 +88,11 @@ python3.12 -m venv .venv
 
 The current reporting foundation uses the Python standard library. The production publisher currently targets the canonical repository and an FHC2-specific backup location; it is not a portable installer or an agent service.
 
+
+</details>
+
+<details>
+<summary><strong><code>REPOSITORY LAYOUT</code></strong></summary>
 
 ---
 
@@ -84,6 +113,11 @@ The current reporting foundation uses the Python standard library. The productio
 | `.github/workflows/ci.yml` | CPU CI |
 | `reports/assistant-results/` | Latest public reports and historical records |
 
+
+</details>
+
+<details>
+<summary><strong><code>GOGIT WORKFLOW</code></strong></summary>
 
 ---
 
@@ -111,6 +145,11 @@ Publication requires explicit authorization and a unique STEP ID. Agents must no
 Milestones: foundation commit `8acb092`, publisher commit `727370e`, first report commit `5519627`. The first report was independently retrieved from GitHub; latest and historical blobs matched.
 
 
+</details>
+
+<details>
+<summary><strong><code>PLANNED AGENTS</code></strong></summary>
+
 ---
 
 #### **`PLANNED AGENTS`**
@@ -125,6 +164,11 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 | KUZ-ORCHESTRATOR | Task routing and approval gates |
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 05 QUALIFICATION</code></strong></summary>
+
 ---
 
 #### **`STEP 05 QUALIFICATION`**
@@ -133,6 +177,11 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - [Native capacity probe](reports/assistant-results/history/KUZAI-AGENTS-05N-NATIVE-CAPACITY-001.json): 22994 input and 8192 generated tokens, no truncation; forced continuation only in the synthetic probe.
 - [Sequential tools](reports/assistant-results/history/KUZAI-AGENTS-05N-MULTITOOLS-001.json) and [streaming](reports/assistant-results/history/KUZAI-AGENTS-05N-STREAMING-001.json): passed; first visible fragment 160 ms.
 
+
+</details>
+
+<details>
+<summary><strong><code>STEP 06 PROTOTYPE TELEMETRY</code></strong></summary>
 
 ---
 
@@ -144,6 +193,11 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - Existing incompatible database schemas require reviewed migration; no automatic destructive migration or retention deletion is performed.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 07 ISOLATED RUNTIME</code></strong></summary>
+
 ---
 
 #### **`STEP 07 ISOLATED RUNTIME`**
@@ -154,6 +208,11 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - The deployment does not modify llama.cpp. Existing prototype telemetry is preserved separately. The service database and root-side GOGIT publisher remain isolated; a separate future host sampler will provide continuous global GPU monitoring.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 07B MAINTENANCE</code></strong></summary>
+
 ---
 
 #### **`STEP 07B MAINTENANCE`**
@@ -163,6 +222,11 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - Concurrent synthetic clients are tested for serialized execution and complete per-task attribution. The recovery canary creates no LLM request; no real inference is intentionally interrupted.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 08A PUBLIC-REPORT READER</code></strong></summary>
+
 ---
 
 #### **`STEP 08A PUBLIC-REPORT READER`**
@@ -171,6 +235,11 @@ Milestones: foundation commit `8acb092`, publisher commit `727370e`, first repor
 - The first real read-only tool receives six allowlisted numeric fields from a fixed historical GOGIT report, copied by the trusted root exporter into a root-owned immutable snapshot. The model cannot select files, paths or arbitrary commands. The separate audit-only tool profile rejects arithmetic, shell and unexpected arguments.
 - This is a historical snapshot, not live GitHub CI access. Agent-side networking and privilege boundaries are unchanged.
 
+
+</details>
+
+<details>
+<summary><strong><code>NATIVE TELEMETRY AND PHP MONITOR</code></strong></summary>
 
 ---
 
@@ -186,6 +255,11 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 - Include LLM LIVE, SYSTEM LIVE, AGENTS LIVE, TASKS LIVE, TOKEN ANALYTICS, GOGIT / CI, HISTORY and SECURITY views.
 - No raw prompts or responses stored by default, no privileged credentials in PHP, and no private telemetry published to GitHub. GOGIT remains restricted to approved public audit metrics.
 
+
+</details>
+
+<details>
+<summary><strong><code>ROADMAP</code></strong></summary>
 
 ---
 
@@ -209,6 +283,11 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
 
 
+</details>
+
+<details>
+<summary><strong><code>DOCUMENTATION CONVENTIONS</code></strong></summary>
+
 ---
 
 #### **`DOCUMENTATION CONVENTIONS`**
@@ -219,6 +298,11 @@ Isolation must be validated before any real agent execution against system resou
 - Use THE KUZ NETWORK signature and project-specific flat-square badges in README files.
 - Format all Markdown headings and subheadings using bold inline code (for example, ``## **`Section title`**``), matching the signature's grey background.
 
+
+</details>
+
+<details>
+<summary><strong><code>SECURITY AND OPERATING CONSTRAINTS</code></strong></summary>
 
 ---
 
@@ -232,12 +316,22 @@ Isolation must be validated before any real agent execution against system resou
 - No Mini-Kuzai training, BLIND access or V87 start as part of this installation.
 
 
+</details>
+
+<details>
+<summary><strong><code>KNOWN LIMITATIONS</code></strong></summary>
+
 ---
 
 #### **`KNOWN LIMITATIONS`**
 
 Synthetic tool calling and the STEP 07 unprivileged runtime are validated. STEP 09A orchestration and STEP 09B monitor are technically accepted. Native generation rate remains nullable if the backend omits timings. TTFT is first generated fragment; first visible text is recorded independently. GPU metrics remain explicitly system-wide. GOGIT recovery after an interrupted transaction is manual; failure handling has been tested with simulated Git errors, and successful transactions with an isolated local Git remote. Not all integration and security tests are yet persistent CI tests. Report schema extensions for STEP_STATUS and NEXT_ACTION are planned. The model API is bound to loopback; new tool profiles require separate boundary qualification.
 
+
+</details>
+
+<details>
+<summary><strong><code>PROJECT</code></strong></summary>
 
 ---
 
@@ -250,6 +344,11 @@ Part of THE KUZ NETWORK / KUZLAB. Independent, self-hosted research and developm
 
 Open-source intent; licensing terms should be formalized in a dedicated LICENSE file before distribution.
 
+</details>
+
+<details>
+<summary><strong><code>STEP 08C MINI-KUZAI V86 INTEGRATION</code></strong></summary>
+
 ---
 
 #### **`STEP 08C MINI-KUZAI V86 INTEGRATION`**
@@ -261,6 +360,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - Live FHC2 acceptance passed: 3 GOGIT tests, 15 successful tasks persisted.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 09A BOUNDED MULTI-AGENT ORCHESTRATION</code></strong></summary>
+
 ---
 
 #### **`STEP 09A BOUNDED MULTI-AGENT ORCHESTRATION`**
@@ -270,6 +374,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - Stop on failure; no arbitrary task, shell, Git write, CI dispatch, training or BLIND access. Historical data only. Business-level acceptance is recorded in GOGIT; SQLite task status remains engine-level execution status.
 - [First attempt (failed acceptance)](reports/assistant-results/history/KUZAI-AGENTS-09A-ORCHESTRATION-001.json) remains immutable. Corrected audit uses a new producer and new step IDs. Numerical diagnosis: FAIL_STAGE 0/1/2/3 (none/AUDIT/MINI/CI), FAIL_KIND 0/1/2/3/4 (none/execution/format/value/tool contract). CPU tests and live FHC2 acceptance required.
 
+
+</details>
+
+<details>
+<summary><strong><code>STEP 09B ACCEPTANCE</code></strong></summary>
 
 ---
 
@@ -281,6 +390,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - The layout patch versions the FHC2 visual refinements: agent section order, compact values, batch wrapping, chart spacing, individual card inversion and dynamic model banner. First-install tooling backs up both PHP files and validates syntax before installation. Model discovery uses loopback /v1/models with an 800 ms timeout per refresh. Existing installations must not rerun the first-install script; live reconciliation and qualification are separate. V87 remains paused.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 10A TOOL INVENTORY</code></strong></summary>
+
 ---
 
 #### **`STEP 10A TOOL INVENTORY`**
@@ -290,6 +404,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - STEP 10B uses a pinned historical monitor report projection and a dedicated KUZ-AUDIT profile. Root-only export and control command are qualified; no direct agent GitHub credentials or V87 start.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 10B ACCEPTANCE</code></strong></summary>
+
 ---
 
 #### **`STEP 10B ACCEPTANCE`**
@@ -298,6 +417,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - PR #38 corrected persisted tool identity; PR #39 corrected WAL/SHM sandbox access. The exporter retains SQL read-only mode and a read-only main database mount, but its private state directory is writable for sidecars. This is a security tradeoff, not a fully read-only filesystem boundary. Apache remains isolated.
 - [STEP 10C acceptance](docs/STEP-10C-PLAN.md): historical scientific reports only; V87 remains paused.
 
+
+</details>
+
+<details>
+<summary><strong><code>STEP 10C ACCEPTANCE</code></strong></summary>
 
 ---
 
@@ -312,6 +436,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - STEP 10D-04 adds named-tool MONITOR telemetry and ten numeric GOGIT qualification gates, including unchanged model and agent PIDs during the audit. Guarded grouped FHC2 procedure is `tools/qualify_ci_status.sh`; live execution requires an approved main commit and separate authorization.
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 10D ACCEPTANCE</code></strong></summary>
+
 ---
 
 #### **`STEP 10D ACCEPTANCE`**
@@ -320,6 +449,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 - Status is a bounded observation, not current HEAD, a general CI success assertion or authorization to execute workflows. UNKNOWN is never PASS. No periodic refresh timer or agent credentials; snapshot expires after 300 seconds.
 - [STEP 10E plan](docs/STEP-10E-PLAN.md): cross-profile qualification and monitor telemetry, accepted. V87 remains paused.
 
+
+</details>
+
+<details>
+<summary><strong><code>STEP 10E ACCEPTANCE AND STEP 10 CLOSURE</code></strong></summary>
 
 ---
 
@@ -333,6 +467,11 @@ Open-source intent; licensing terms should be formalized in a dedicated LICENSE 
 
 
 
+</details>
+
+<details>
+<summary><strong><code>STEP 11 - QUALIFIED DEV-FLOW COMPONENTS (2026-12-21)</code></strong></summary>
+
 ---
 
 #### **`STEP 11 - QUALIFIED DEV-FLOW COMPONENTS (2026-12-21)`**
@@ -341,6 +480,11 @@ The three dedicated read-only routes were qualified against real SQLite and MONI
 
 STEP 11 qualified START and FINAL predicates as components; STEP 12 subsequently installed authorization gates. Historical receipt consistency does not independently verify live posts, LinkedIn headers or duplicate absence. Historical receipt status is not yet rendered in MONITOR. No V87, training, BLIND access or republication is authorized by these qualifications. Remaining live publication qualification requires trusted phase-specific evidence and explicit authorization.
 
+
+</details>
+
+<details>
+<summary><strong><code>STEP 12 - RUNTIME INTEGRATION / PARTIAL QUALIFICATION</code></strong></summary>
 
 ---
 
@@ -351,12 +495,22 @@ STEP 10E passed 18/18 checks ([GOGIT](https://github.com/Kusanagi8200/KUZAI-AGEN
 See [qualification record](docs/STEP-12-03-QUALIFICATION.md). [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN) provides the technical training support layer for MINI-KUZAI. [Network procedure](MAJ-THEKUZNETWORK.md).
 
 
+</details>
+
+<details>
+<summary><strong><code>KUZAI-TRAIN STEP 05B - READ-ONLY AGENT BINDING</code></strong></summary>
+
 ---
 
 #### **`KUZAI-TRAIN STEP 05B - READ-ONLY AGENT BINDING`**
 
 [Historical KUZAI-TRAIN binding](docs/STEP-05B-KUZAI-TRAIN-BINDING.md) adds an isolated KUZ-MINI profile and read-only bounded projection with provenance. The monitor recognizes the consultation event, not live training state. Initial CPU qualification was followed by controlled FHC2 deployment and STEP 05J runtime acceptance. No V87 authorization.
 
+
+</details>
+
+<details>
+<summary><strong><code>KUZAI-TRAIN STEP 05J - RUNTIME ACCEPTANCE</code></strong></summary>
 
 ---
 
@@ -375,6 +529,8 @@ The restricted historical consultation route is deployed on FHC2.
 
 STEP 05K read-only training telemetry installation is closed with reservations (2026-12-23). Exporter, tool transport and monitor integration are qualified; exact LLM answer conformity and live training graphs remain unqualified. Explicit binding to the next authorized run is required. See [KUZAI-TRAIN](https://github.com/Kusanagi8200/KUZAI-TRAIN#readme). No training, BLIND access or V87 start is authorized.
 
+
+</details>
 
 ---
 
