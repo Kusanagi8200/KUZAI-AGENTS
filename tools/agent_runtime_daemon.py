@@ -202,8 +202,11 @@ def train_live_audit():
         try:
             answer = engine.run(
                 "KUZ-MINI",
-                "Use the supplied tool. Return only its exact state value.",
-                "What is the observed training state?")
+                "Call the supplied tool exactly once. "
+                "After receiving its JSON result, copy the state field verbatim. "
+                "Return only the bare state value. "
+                "No explanation, label, quotes, Markdown, punctuation or additional text.",
+                "Return only the exact state field from the tool result.")
             answer_ok = expected is not None and answer == expected
         except (OSError,ValueError,TypeError,KeyError,IndexError):
             pass
