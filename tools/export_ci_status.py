@@ -47,6 +47,8 @@ def fetch(key, *, mini_sha=None):
         path = "/repos/" + REPOSITORIES[key] + "/actions/runs?per_page=30&page=1"
         if mini_sha is not None:
             path = "/repos/" + REPOSITORIES[key] + "/actions/workflows/462838831/runs?branch=main&event=push&head_sha=" + mini_sha + "&per_page=30&page=1"
+        elif key == "Mini-Kuzai":
+            path += "&event=pull_request"
         conn.request("GET", path, headers=HEADERS.copy())
         response = conn.getresponse()
         need(response.status == 200)

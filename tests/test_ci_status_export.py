@@ -143,6 +143,16 @@ class TransportTest(unittest.TestCase):
                 e.fetch("https://example.invalid")
             self.assertEqual(ctor.call_count, 1)
 
+    def test_mini_pr_scope(self):
+        with patch.object(e.ssl, "SSLContext"), patch.object(e.http.client, "HTTPSConnection") as ctor:
+            conn = ctor.return_value
+            conn.getresponse.return_value = self.response()
+            self.assertEqual(e.fetch("Mini-Kuzai"), b"{}")
+            conn.request.assert_called_once_with(
+                "GET",
+                "/repos/Kusanagi8200/Mini-Kuzai/actions/runs?per_page=30&page=1&event=pull_request",
+                headers=e.HEADERS)
+
     def test_redirect_rate_limit_and_body_limits(self):
         cases = [self.response(status=x) for x in (301, 302, 307, 401, 403, 429, 500)]
         cases += [self.response(headers={"Content-Length": "1048577"}),
