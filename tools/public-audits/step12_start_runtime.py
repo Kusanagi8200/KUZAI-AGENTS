@@ -35,7 +35,7 @@ def qualify(phase="START-DEV-FLOW", *, return_evidence=False):
     if os.geteuid()!=0 or socket.gethostname().split(".")[0]!="fhc2":
         return False
     agents,mini=head(ROOT),head(MINI)
-    model,agent=ci.pid("llama-server-a.service"),ci.pid("kuzai-agents.service")
+    model,agent=ci.inference_pid(),ci.pid("kuzai-agents.service")
     if min(model,agent)<=0 or not ci.health_ok(control("health",timeout=10)) or not ci.monitor_isolation():
         return False
     def observe():
@@ -43,7 +43,7 @@ def qualify(phase="START-DEV-FLOW", *, return_evidence=False):
                        lambda:time.time_ns()//1000000,time.sleep,read_github_ci_status)
     result=collect_start_evidence(mini,agents,read_github_ci_status,observe,time.time,phase=phase)
     ok = (result is not None and head(ROOT)==agents and head(MINI)==mini
-            and ci.pid("llama-server-a.service")==model and ci.pid("kuzai-agents.service")==agent
+            and ci.inference_pid()==model and ci.pid("kuzai-agents.service")==agent
             and ci.health_ok(control("health",timeout=10)) and ci.monitor_isolation())
     return (result if ok else None) if return_evidence else ok
 

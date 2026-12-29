@@ -24,7 +24,7 @@ def qualify():
     model=agent=0
     healthy=isolated=False
     try:
-        model=ci.pid("llama-server-a.service")
+        model=ci.inference_pid()
         agent=ci.pid("kuzai-agents.service")
         healthy=ci.health_ok(control("health",timeout=10))
         isolated=ci.monitor_isolation()
@@ -36,7 +36,7 @@ def qualify():
     except Exception:
         pass
     finally:
-        m["MODEL_UNCHANGED"]=int(model>0 and ci.guarded(lambda:ci.pid("llama-server-a.service"),0)==model)
+        m["MODEL_UNCHANGED"]=int(model>0 and ci.guarded(ci.inference_pid,0)==model)
         m["AGENT_UNCHANGED"]=int(agent>0 and ci.guarded(lambda:ci.pid("kuzai-agents.service"),0)==agent)
         m["ISOLATION_PASS"]=int(healthy and ci.health_ok(ci.guarded(lambda:control("health",timeout=10),{})))
         m["MONITOR_ISOLATION_PASS"]=int(isolated and ci.guarded(ci.monitor_isolation,False))
