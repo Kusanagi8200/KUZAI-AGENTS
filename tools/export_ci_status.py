@@ -28,7 +28,9 @@ def timed_out(_signum, _frame):
     raise TimeoutError("CI acquisition deadline")
 
 
-def fetch(key, *, mini_sha=None):
+def fetch(key, *, mini_sha=None, agents_pr=False):
+    need(type(agents_pr) is bool)
+    need(not agents_pr or (key == "KUZAI-AGENTS" and mini_sha is None))
     need(type(key) is str and key in REPOSITORIES)
     if mini_sha is not None:
         need(key == "Mini-Kuzai" and type(mini_sha) is str and re.fullmatch(r"[0-9a-f]{40}", mini_sha))
@@ -47,8 +49,10 @@ def fetch(key, *, mini_sha=None):
         path = "/repos/" + REPOSITORIES[key] + "/actions/runs?per_page=30&page=1"
         if mini_sha is not None:
             path = "/repos/" + REPOSITORIES[key] + "/actions/workflows/462838831/runs?branch=main&event=push&head_sha=" + mini_sha + "&per_page=30&page=1"
-        elif key == "Mini-Kuzai":
+        elif key == "Mini-Kuzai" or agents_pr:
             path += "&event=pull_request"
+        else:
+            path += "&event=push&branch=main"
         conn.request("GET", path, headers=HEADERS.copy())
         response = conn.getresponse()
         need(response.status == 200)
@@ -139,7 +143,17 @@ def collect(get=fetch, clock=time.time):
     verify_registry()
     try:
         pages = {key: get(key) for key in REPOSITORIES}
-        return project(pages, int(clock()))
+        pr_page = get("KUZAI-AGENTS", agents_pr=True)
+        now = int(clock())
+        data = project(pages, now)
+        pr_data = project({**pages, "KUZAI-AGENTS": pr_page}, now)
+        pr_rows = {r["key"]: r for r in pr_data["observations"]}
+        selected = {"AGENTS_CPU_PR", "AGENTS_PROVENANCE_PR"}
+        data["observations"] = [
+            pr_rows[r["key"]] if r["key"] in selected else r
+            for r in data["observations"]
+        ]
+        return data
     except (OSError, ValueError, http.client.HTTPException, RecursionError, OverflowError):
         # No previous observation is copied or time-refreshed.
         return unavailable(int(clock()))

@@ -102,6 +102,20 @@ class ProjectionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             p.validate_snapshot(data, NOW)
 
+    def test_separate_main_and_pr_windows(self):
+        get = MagicMock(side_effect=[
+            page(*(run(i) for i in range(1, 31))),
+            pages()["Mini-Kuzai"],
+            page(run(40, event="pull_request"),
+                 run(41, workflow=461807972, event="pull_request"))
+        ])
+        result = e.collect(get, lambda: NOW)
+        rows = {r["key"]: r for r in result["observations"]}
+        self.assertEqual(rows["AGENTS_CPU_MAIN"]["run_id"], 30)
+        self.assertEqual(rows["AGENTS_CPU_PR"]["run_id"], 40)
+        self.assertEqual(rows["AGENTS_PROVENANCE_PR"]["run_id"], 41)
+        self.assertEqual(get.call_count, 3)
+
     def test_failure_does_not_refresh_previous_pass(self):
         for exc in (TimeoutError(), ValueError(), OSError(), RecursionError()):
             with self.subTest(exc=type(exc).__name__):
@@ -133,7 +147,7 @@ class TransportTest(unittest.TestCase):
             self.assertEqual(ctor.call_args.args, ("api.github.com",))
             self.assertEqual(ctor.call_args.kwargs["port"], 443)
             self.assertEqual(ctor.call_args.kwargs["timeout"], 10)
-            conn.request.assert_called_once_with("GET", "/repos/Kusanagi8200/KUZAI-AGENTS/actions/runs?per_page=30&page=1",
+            conn.request.assert_called_once_with("GET", "/repos/Kusanagi8200/KUZAI-AGENTS/actions/runs?per_page=30&page=1&event=push&branch=main",
                                                  headers=e.HEADERS)
             self.assertFalse({"authorization", "cookie", "proxy-authorization"} &
                              {k.lower() for k in conn.request.call_args.kwargs["headers"]})
@@ -142,6 +156,16 @@ class TransportTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 e.fetch("https://example.invalid")
             self.assertEqual(ctor.call_count, 1)
+
+    def test_agents_pr_scope(self):
+        with patch.object(e.ssl, "SSLContext"), patch.object(e.http.client, "HTTPSConnection") as ctor:
+            conn = ctor.return_value
+            conn.getresponse.return_value = self.response()
+            self.assertEqual(e.fetch("KUZAI-AGENTS", agents_pr=True), b"{}")
+            conn.request.assert_called_once_with(
+                "GET",
+                "/repos/Kusanagi8200/KUZAI-AGENTS/actions/runs?per_page=30&page=1&event=pull_request",
+                headers=e.HEADERS)
 
     def test_mini_pr_scope(self):
         with patch.object(e.ssl, "SSLContext"), patch.object(e.http.client, "HTTPSConnection") as ctor:
