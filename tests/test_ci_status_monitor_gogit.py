@@ -86,8 +86,9 @@ class CIStatusGogitTest(unittest.TestCase):
         data=monitor_fixture() if data is None else data
         def control(command,timeout):
             return health if command=="health" else result
-        with patch.object(m,"pid",side_effect=pids or [11,22,11,22]),patch.object(m,"read_github_ci_status",side_effect=[before,after]),patch.object(m,"control",side_effect=control) as runtime,patch.object(m,"monitor_isolation",return_value=isolation),patch.object(m,"read_monitor",return_value=data),patch.object(m.time,"time_ns",return_value=1000000000),patch.object(m.time,"sleep"):
+        with patch.object(m,"rc",return_value=0) as active,patch.object(m,"pid",side_effect=pids or [11,22,11,22]),patch.object(m,"read_github_ci_status",side_effect=[before,after]),patch.object(m,"control",side_effect=control) as runtime,patch.object(m,"monitor_isolation",return_value=isolation),patch.object(m,"read_monitor",return_value=data),patch.object(m.time,"time_ns",return_value=1000000000),patch.object(m.time,"sleep"):
             report=m.qualify()
+        self.assertEqual([call.args for call in active.call_args_list], [("systemctl","is-active","--quiet","kuz-tensa.service")]*2)
         return report,runtime
 
     def test_all_ten_metrics_and_numeric_output(self):

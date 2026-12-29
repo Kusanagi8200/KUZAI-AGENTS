@@ -18,6 +18,7 @@ MONITOR = Path("/var/lib/kuzai-monitor-export/snapshot.json")
 DB = "/var/lib/kuzai-agents/agents.sqlite3"
 MAX_MONITOR = 2097152
 TOOL = "get_github_ci_status"
+INFERENCE_SERVICE = "kuz-tensa.service"
 HEALTH_KEYS = ("accepted","nonroot","no_new_privs","no_capabilities","root_hidden",
                "code_readonly","etc_readonly","credential_env_absent","state_private")
 METRICS = ("SNAPSHOT_PASS","ANSWER_PASS","REQUEST_COUNT_PASS","TOOL_COUNT_PASS",
@@ -39,6 +40,13 @@ def exact(value, expected):
 def pid(service):
     return int(subprocess.check_output(["systemctl","show",service,"-p","MainPID","--value"],
                                        text=True,timeout=5).strip())
+
+
+def inference_pid():
+    """Require the selected Extensa service to be active; no legacy fallback."""
+    if rc("systemctl","is-active","--quiet",INFERENCE_SERVICE) != 0:
+        return 0
+    return pid(INFERENCE_SERVICE)
 
 
 def health_ok(data):
@@ -110,7 +118,7 @@ def snapshot_evidence(data):
 
 def qualify():
     m=dict.fromkeys(METRICS,0)
-    model=guarded(lambda:pid("llama-server-a.service"),0)
+    model=guarded(inference_pid,0)
     agent=guarded(lambda:pid("kuzai-agents.service"),0)
     before=guarded(read_github_ci_status,None)
     healthy=health_ok(guarded(lambda:control("health",timeout=10),{}))
@@ -135,7 +143,7 @@ def qualify():
                         time.sleep(1)
     after=guarded(read_github_ci_status,None)
     m["SNAPSHOT_PASS"]=int(observed and after==before)
-    m["MODEL_UNCHANGED"]=int(model>0 and guarded(lambda:pid("llama-server-a.service"),0)==model)
+    m["MODEL_UNCHANGED"]=int(model>0 and guarded(inference_pid,0)==model)
     m["AGENT_UNCHANGED"]=int(agent>0 and guarded(lambda:pid("kuzai-agents.service"),0)==agent)
     after_health=health_ok(guarded(lambda:control("health",timeout=10),{}))
     after_isolation=guarded(monitor_isolation,False)
