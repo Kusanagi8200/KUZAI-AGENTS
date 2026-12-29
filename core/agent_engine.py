@@ -10,6 +10,7 @@ import time
 import urllib.request
 from core.agent_telemetry import now_ms, uid
 from core.training_live import read_live
+from tools.export_v87_result import read_snapshot as read_v87_snapshot
 
 MODEL = "qwen4-35b-a3b"
 URL = "http://127.0.0.1:8087/v1/chat/completions"
@@ -71,6 +72,8 @@ TRAIN_STATUS_EXPECTED = {
         "v87_started_in_technical_step": 0
     }
 }
+V87_TOOLS = ("get_mini_kuzai_v87_result",)
+V87_SNAPSHOT = Path("/opt/kuzai-agents/v87-result.json")
 MINI_TOOLS = ("get_mini_kuzai_v86",)
 MINI_SNAPSHOT = Path("/opt/kuzai-agents/mini-kuzai-v86.json")
 MINI_KEYS = frozenset({"TRAIN_RECORDS","VALIDATION_RECORDS","V86_HOSTED_REPLICAS_PASS",
@@ -88,6 +91,7 @@ PROFILE_AGENTS = {
     CI_ADD_TOOLS: frozenset(("KUZ-CI",)),
     AUDIT_TOOLS: frozenset(("KUZ-AUDIT",)),
     MINI_TOOLS: frozenset(("KUZ-MINI",)),
+    V87_TOOLS: frozenset(("KUZ-MINI",)),
     GOGIT_TOOLS: frozenset(("KUZ-AUDIT",)),
     SCIENCE_TOOLS: frozenset(("KUZ-MINI",)),
     TRAIN_STATUS_TOOLS: frozenset(("KUZ-MINI",)),
@@ -140,6 +144,10 @@ def read_snapshot(path,validator):
 
 def read_public_audit():
     return read_snapshot(SNAPSHOT,validate_snapshot)
+
+def read_v87_result():
+    return read_v87_snapshot(V87_SNAPSHOT)
+
 
 def read_mini_kuzai():
     return read_snapshot(MINI_SNAPSHOT,validate_mini_snapshot)
@@ -292,6 +300,25 @@ def read_github_ci_status():
 
 
 def tool_schema(name):
+    if name in V87_TOOLS:
+        return {
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": (
+                    "Read the verified historical V87 synthetic GPU "
+                    "qualification snapshot. Not scientific training, "
+                    "not live GPU state, and not authorization. "
+                    "No arguments or control."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {},
+                    "required": [],
+                    "additionalProperties": False,
+                },
+            },
+        }
     if name in TRAIN_LIVE_TOOLS:
         return {"type":"function","function":{
             "name":name,
@@ -337,6 +364,10 @@ def dispatch(name, raw, allowed_tools=TOOL_NAMES):
         args = json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_ci_constant)
     except RecursionError as exc:
         raise ValueError("Invalid tool arguments") from exc
+    if name in V87_TOOLS:
+        if allowed_tools != V87_TOOLS or type(args) is not dict or args:
+            raise ValueError("V87 requires isolated profile and empty arguments")
+        return json.dumps(read_v87_result(), sort_keys=True)
     if name in TRAIN_LIVE_TOOLS:
         if tuple(allowed_tools) != TRAIN_LIVE_TOOLS or type(args) is not dict or args:
             raise ValueError("Training live tool requires isolated profile and empty arguments")

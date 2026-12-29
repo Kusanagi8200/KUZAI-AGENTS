@@ -13,6 +13,7 @@ from pathlib import Path
 # The installed code tree is immutable to the service account.
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from core.agent_engine import AgentEngine,AUDIT_TOOLS,read_public_audit,MINI_TOOLS,read_mini_kuzai,TOOL_NAMES,CI_ADD_TOOLS,unique_object,GOGIT_TOOLS,read_gogit_monitor,SCIENCE_TOOLS,read_scientific_history,CI_STATUS_TOOLS,read_github_ci_status,validate_ci_status_snapshot,TRAIN_STATUS_TOOLS,read_train_status,TRAIN_LIVE_TOOLS
+from core.agent_engine import V87_TOOLS,read_v87_result
 from core.training_live import read_live,STATES
 from core.agent_telemetry import Telemetry,uid,now_ms
 from core.agent_stream import stream_request
@@ -121,6 +122,110 @@ def scientific_audit():
         events=t.db.execute("SELECT e.tool_name,e.status FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE t.batch_id=?",(batch,)).fetchall()
         requests=t.db.execute("SELECT count(*) FROM requests JOIN tasks USING(task_id) WHERE batch_id=?",(batch,)).fetchone()[0]
     return {"accepted":1,"answer_pass":int(answer_ok and events==[(SCIENCE_TOOLS[0],"accepted")] and requests==2),"requests":requests,"tools":len(events),"batch_id":batch}
+
+
+def v87_result_audit():
+    try:
+        snapshot = read_v87_result()
+        expected = snapshot["result"]["results"]["TRAIN"]["sampled_gpu_delta_mib"]
+    except (OSError, ValueError, TypeError, KeyError):
+        return {
+            "accepted": 0,
+            "answer_pass": 0,
+            "requests": 0,
+            "tools": 0,
+        }
+
+    batch = uid()
+    calls = 0
+    answer_ok = False
+
+    def transport(messages):
+        nonlocal calls
+        calls += 1
+
+        if calls == 1:
+            choice = {
+                "type": "function",
+                "function": {"name": V87_TOOLS[0]},
+            }
+
+        elif calls == 2:
+            if messages[-1].get("role") != "tool":
+                raise ValueError("Missing V87 tool result")
+
+            if json.loads(messages[-1]["content"]) != snapshot:
+                raise ValueError("V87 tool result mismatch")
+
+            choice = "none"
+
+        else:
+            raise ValueError("Unexpected V87 request count")
+
+        return stream_request(
+            messages,
+            tool_names=V87_TOOLS,
+            tool_choice=choice,
+        )
+
+    transport.transport_kind = "sse"
+
+    with Telemetry(DB) as telemetry:
+        engine = AgentEngine(
+            telemetry,
+            transport,
+            batch_id=batch,
+            allowed_tools=V87_TOOLS,
+        )
+
+        try:
+            answer = engine.run(
+                "KUZ-MINI",
+                "Call get_mini_kuzai_v87_result exactly once with empty arguments. "
+                "Return only the integer sampled_gpu_delta_mib from result.results.TRAIN. "
+                "This is a historical synthetic qualification, not scientific training.",
+                "Read the approved V87 synthetic GPU qualification.",
+            )
+
+            answer_ok = answer == str(expected)
+
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            pass
+
+        tasks = telemetry.db.execute(
+            "SELECT agent_id,status FROM tasks WHERE batch_id=?",
+            (batch,),
+        ).fetchall()
+
+        requests = telemetry.db.execute(
+            "SELECT r.status FROM requests r "
+            "JOIN tasks t USING(task_id) WHERE t.batch_id=?",
+            (batch,),
+        ).fetchall()
+
+        events = telemetry.db.execute(
+            "SELECT e.tool_name,e.status FROM tool_events e "
+            "JOIN requests r USING(request_id) "
+            "JOIN tasks t USING(task_id) WHERE t.batch_id=?",
+            (batch,),
+        ).fetchall()
+
+    passed = (
+        answer_ok
+        and calls == 2
+        and tasks == [("KUZ-MINI", "success")]
+        and requests == [("ok",), ("ok",)]
+        and events == [(V87_TOOLS[0], "accepted")]
+    )
+
+    return {
+        "accepted": 1,
+        "answer_pass": int(passed),
+        "requests": len(requests),
+        "tools": len(events),
+        "batch_id": batch,
+    }
+
 
 def train_status_audit():
     try:
@@ -389,7 +494,7 @@ def orchestrate():
     return {"accepted":1,"batch_id":batch,**flags}
 
 def authorize(peer_uid, command):
-    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit","orchestrate","gogit-audit","science-audit","ci-status-audit","train-status-audit","train-live-audit")
+    return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit","orchestrate","gogit-audit","science-audit","ci-status-audit","train-status-audit","train-live-audit","v87-result-audit")
 
 def main():
     status=security_status()
@@ -442,6 +547,8 @@ def main():
                             result=gogit_audit()
                         elif command=="science-audit":
                             result=scientific_audit()
+                        elif command=="v87-result-audit":
+                            result=v87_result_audit()
                         elif command=="train-status-audit":
                             result=train_status_audit()
                         elif command=="train-live-audit":
