@@ -8,4 +8,4 @@ The agent telemetry, SQLite read-only exporter, PHP strict boundary and JavaScri
 
 ---
 
-##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2027`**

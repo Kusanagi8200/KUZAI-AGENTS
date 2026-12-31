@@ -16,7 +16,7 @@ def check_document(text):
     return {
         "DOC_DASH_PASS": int(not any(chr(n) in text for n in (8211, 8212))),
         "DOC_HEADINGS_PASS": int(bool(headings) and all(re.fullmatch(r"#{1,6} \*\*`[^`]+`\*\*", h) for h in headings)),
-        "DOC_SIGNATURE_PASS": int(text.rstrip().endswith("##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**")),
+        "DOC_SIGNATURE_PASS": int(text.rstrip().endswith("##### **`THE KUZ NETWORK - KUSANAGI8200 - @2027`**")),
         "DOC_BADGES_PASS": int(all("![" + name + "]" in text for name in ("GITHUB", "KUZAI-AGENTS", "PYTHON", "EXTENSA", "QWEN4-35B-A3B", "CUDA", "GOGIT", "GITHUB ACTIONS", "SELF-HOSTED", "STEP 04"))),
     }
 

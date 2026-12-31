@@ -37,4 +37,4 @@ STEP 10D: read-only CI status, subject to separate explicit authorization and se
 
 ---
 
-##### **`THE KUZ NETWORK - KUSANAGI8200 - @2026`**
+##### **`THE KUZ NETWORK - KUSANAGI8200 - @2027`**
