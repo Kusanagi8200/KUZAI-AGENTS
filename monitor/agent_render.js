@@ -8,7 +8,8 @@ function agentToolDescription(x) {
   get_mini_kuzai_scientific_history:'Historical scientific projection',
   get_github_ci_status:'Observed CI status / current source freshness unknown / not HEAD',
   get_kuzai_train_status:'Historical KUZAI-TRAIN qualification / live training and resources unknown',
-  get_kuzai_train_live:'Training telemetry consultation / not training authorization'
+  get_kuzai_train_live:'Training telemetry consultation / not training authorization',
+  get_mini_kuzai_v87_result:'Historical synthetic GPU qualification / not scientific training'
  };
  const name=Object.hasOwn(descriptions,x?.tool_name)?x.tool_name:'UNKNOWN';
  if (name==='UNKNOWN') return 'UNKNOWN / unclassified tool (not PASS)';

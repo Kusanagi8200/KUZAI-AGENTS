@@ -181,9 +181,12 @@ def v87_result_audit():
         try:
             answer = engine.run(
                 "KUZ-MINI",
-                "Call get_mini_kuzai_v87_result exactly once with empty arguments. "
-                "Return only the integer sampled_gpu_delta_mib from result.results.TRAIN. "
-                "This is a historical synthetic qualification, not scientific training.",
+                "Call get_mini_kuzai_v87_result exactly once with empty "
+                "arguments. The tool returns a JSON object. Copy the integer "
+                "at JSON pointer /result/results/TRAIN/sampled_gpu_delta_mib. "
+                "Do not use the INFER section or other memory metrics. "
+                "Return only decimal digits, without units, labels, "
+                "markdown or explanation.",
                 "Read the approved V87 synthetic GPU qualification.",
             )
 

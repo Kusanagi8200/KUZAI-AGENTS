@@ -141,6 +141,16 @@ class V87DaemonTests(unittest.TestCase):
 
         self.assertEqual(result["answer_pass"], 0)
 
+
+    def test_markdown_wrapped_answer_rejected(self):
+        with patch.object(
+            daemon, "stream_request", self.fake_transport(answer="**808**")
+        ):
+            result = daemon.v87_result_audit()
+
+        self.assertEqual(result["accepted"], 1)
+        self.assertEqual(result["answer_pass"], 0)
+
     def test_missing_snapshot(self):
         self.path.unlink()
 

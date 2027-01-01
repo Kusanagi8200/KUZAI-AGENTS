@@ -30,7 +30,8 @@ passed, including exception recovery, SIGKILL recovery and independent
 process restoration of the real migration package.
 
 - [V87 qualification and remaining work](docs/STEP-V87-RUNTIME-MIGRATION-QUALIFICATION.md).
-- Production migration remains disabled.
+- Production migration completed on FHC2 on 2027-01-01. Live KUZ-MINI consultation and MONITOR telemetry passed.
+- [Production deployment receipt](https://github.com/Kusanagi8200/Mini-Kuzai/blob/4ae4636bafdd33d303ad4f38993b54b0a61d1a9d/reports/terminal/latest.txt). Further migrations require explicit authorization.
 - Deferred three-agent processing, native Extensa reinstallation,
   load testing and START/FINAL integration remain pending.
 - No training or BLIND access is authorized.
@@ -305,7 +306,7 @@ Telemetry is a core engine requirement, not a later UI dependency. The deployed 
 | 10 | Extended read-only agent tools | 10A/10B/10C/10D/10E accepted |
 | 11 | Controlled Mini-Kuzai integration | Components qualified; STEP 12 technical runtime gates installed |
 | 12 | Global qualification and monitoring load tests | START/FINAL integration PASS; full automatic closure not qualified; remaining load tests pending |
-| V87 | Runtime migration and deferred orchestration | Isolated transaction controller qualified; production migration pending |
+| V87 | Runtime migration and deferred orchestration | Runtime deployed; live V87 consultation qualified; deferred orchestration pending |
 
 Isolation must be validated before any real agent execution against system resources. Initial tool tests will use synthetic tools only.
 

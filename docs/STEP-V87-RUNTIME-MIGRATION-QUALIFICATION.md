@@ -5,8 +5,8 @@
 KUZAI-AGENTS remains operational with partial integration.
 
 The migration package, maintenance guards and isolated transaction
-controller are technically qualified. The production runtime has
-not been migrated.
+controller are technically qualified. The production runtime was migrated and qualified on
+FHC2 on 2027-01-01.
 
 ---
 
@@ -24,7 +24,14 @@ not been migrated.
 | Independent process recovery | PASS |
 | Idempotent recovery | PASS |
 | Production runtime unchanged | PASS |
-| Agents and Extensa PIDs unchanged | PASS |
+| Agents and Extensa PIDs unchanged during isolated qualification | PASS |
+| Final production regression suite | 82/82 PASS |
+| Production transaction and rollback protection | PASS |
+| Live V87 KUZ-MINI consultation | PASS |
+| Exact numeric response contract | PASS |
+| V87 MONITOR batch and HTTP | PASS |
+| Production SQLite integrity | PASS |
+| Extensa PID unchanged during deployment | PASS |
 
 ---
 
@@ -41,7 +48,10 @@ not been migrated.
 Source commit:
 `3509540e31570a58042b50ac29645dd931f5176e`.
 
-The transaction controller deliberately rejects production targets.
+The isolated transaction controller deliberately rejects production targets.
+The separately authorized production controller is retained in
+`tools/v87_production_deploy.py` as the deployment-specific implementation.
+It is not a generic updater and must not be rerun on an already migrated runtime.
 
 ---
 
@@ -55,14 +65,24 @@ The transaction controller deliberately rejects production targets.
 
 ---
 
+#### **`PRODUCTION DEPLOYMENT`**
+
+The initial production attempt rejected Markdown formatting around
+the correct numeric response and successfully restored all ten files.
+An explicit JSON-path instruction passed 3/3 isolated live probes.
+The corrected package was deployed with strict numeric validation,
+verified SQLite backup and independent rollback supervision.
+
+[Final production deployment receipt](https://github.com/Kusanagi8200/Mini-Kuzai/blob/4ae4636bafdd33d303ad4f38993b54b0a61d1a9d/reports/terminal/latest.txt).
+
+---
+
 #### **`REMAINING QUALIFICATION`**
 
-1. Qualify the production transaction boundary and recovery procedure.
-2. Obtain separate authorization for runtime migration.
-3. Qualify deferred processing of the three agents.
-4. Qualify interrupted-work recovery and native Extensa reinstallation.
-5. Qualify load testing, monitoring and START/FINAL integration.
-6. Reconcile Mini-Kuzai scientific execution gates.
+1. Qualify deferred processing of the three agents.
+2. Qualify interrupted-work recovery and native Extensa reinstallation.
+3. Qualify load testing, monitoring and START/FINAL integration.
+4. Reconcile Mini-Kuzai scientific execution gates.
 
 ---
 
@@ -70,9 +90,9 @@ The transaction controller deliberately rejects production targets.
 
 - ISOLATED_TRANSACTION_CONTROLLER_QUALIFIED=1
 - CONTROLLER_REAL_PACKAGE_QUALIFIED=1
-- PRODUCTION_TRANSACTION_QUALIFIED=0
+- PRODUCTION_TRANSACTION_QUALIFIED=1
 - PRODUCTION_DEPLOYMENT_ENABLED=0
-- RUNTIME_DEPLOYED=0
+- RUNTIME_DEPLOYED=1
 - TRAINING_STARTED=0
 - BLIND_ACCESS=0
 
