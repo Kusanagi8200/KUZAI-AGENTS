@@ -15,6 +15,7 @@ from pathlib import Path
 REPO=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REPO))
 from core.runtime_control import control
+from tools.v87_maintenance_guard import require_legacy_runtime
 
 ACCOUNT="kuzai-agents"
 SERVICE="kuzai-agents.service"
@@ -71,6 +72,7 @@ def main():
     require(run("git","-C",str(REPO),"branch","--show-current")=="main","WRONG_BRANCH")
     require(not run("git","-C",str(REPO),"status","--porcelain","--untracked-files=all"),"DIRTY_REPO")
     require(run("git","-C",str(REPO),"rev-parse","HEAD")==run("git","-C",str(REPO),"rev-parse","origin/main"),"GIT_NOT_SYNCED")
+    require_legacy_runtime(CODE)
     require(account_absent(),"RUNTIME_ACCOUNT_EXISTS")
     require(all(not p.exists() and not p.is_symlink() for p in (CODE,STATE,RUN,UNIT)),"RUNTIME_PATH_EXISTS")
     require(run("systemctl","show",SERVICE,"-p","LoadState","--value")=="not-found","RUNTIME_UNIT_EXISTS")

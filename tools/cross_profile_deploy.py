@@ -18,6 +18,7 @@ REPO=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REPO))
 from core.git_transaction import require_synchronized, git
 from core.runtime_control import control
+from tools.v87_maintenance_guard import require_legacy_runtime
 from tools.install_agent_runtime import CODE, CODE_FILES, SERVICE, require, run, sha, wait_ready
 from tools.runtime_maintenance import BACKUPS, DB, backup_database, verify_restore, readonly, integrity
 from tools.monitor_patch import upgrade_renderer
@@ -109,6 +110,7 @@ def backup(model,patched):
     return folder
 
 def preflight(approved):
+    require_legacy_runtime(CODE)
     require(os.geteuid()==0 and os.getegid()==0 and socket.gethostname().split(".")[0]=="fhc2","WRONG_HOST")
     require(re.fullmatch(r"[a-f0-9]{40}",approved) is not None,"INVALID_APPROVED_COMMIT")
     require_synchronized()
@@ -150,6 +152,7 @@ def preflight(approved):
     return model,patched
 
 def rollback(folder):
+    require_legacy_runtime(CODE)
     receipt=verify_backup(folder)
     # Never restore the live database: preserve all telemetry, including failures.
     # A timed-out control request may still be running; do not interrupt it.
@@ -226,6 +229,7 @@ def main():
     mode.add_argument("--rollback",type=Path)
     args=parser.parse_args()
     require(os.geteuid()==0 and socket.gethostname().split(".")[0]=="fhc2","WRONG_HOST")
+    require_legacy_runtime(CODE)
     # Fixed local root-only lock, unrelated to GOGIT publisher lock.
     lock=os.open("/run/kuzai-10e-deploy.lock",os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
     try:

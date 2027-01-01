@@ -16,6 +16,7 @@ REPO=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(REPO))
 from tools.install_agent_runtime import CODE, CODE_FILES, SERVICE, UNIT, wait_ready, require, run, sha
 from core.runtime_control import control
+from tools.v87_maintenance_guard import require_legacy_runtime
 
 DB=Path("/var/lib/kuzai-agents/agents.sqlite3")
 BACKUPS=Path("/root/KUZAI-AGENTS-backups")
@@ -60,6 +61,7 @@ def new_backup():
     return folder
 
 def verified_files():
+    require_legacy_runtime(CODE)
     for name in CODE_FILES:
         src,dest=REPO/name,CODE/name
         require(src.is_file() and src.resolve()==src,"INVALID_SOURCE")
@@ -157,6 +159,7 @@ def main():
     require(run("git","-C",str(REPO),"branch","--show-current")=="main","WRONG_BRANCH")
     require(not run("git","-C",str(REPO),"status","--porcelain","--untracked-files=all"),"DIRTY_REPO")
     require(run("git","-C",str(REPO),"rev-parse","HEAD")==run("git","-C",str(REPO),"rev-parse","origin/main"),"GIT_NOT_SYNCED")
+    require_legacy_runtime(CODE)
     pid=run("systemctl","show","kuz-tensa.service","-p","MainPID","--value")
     require(int(pid)>0,"LLAMA_NOT_ACTIVE")
     require(control("health").get("accepted")==1,"RUNTIME_NOT_READY")
