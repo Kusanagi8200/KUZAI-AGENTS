@@ -1,0 +1,11 @@
+[Unit]
+Description=KUZAI-AGENTS deferred worker timer
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+Unit=kuzai-agents-deferred.service
+
+[Install]
+WantedBy=timers.target

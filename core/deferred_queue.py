@@ -202,7 +202,19 @@ class DeferredQueue:
 
         return self.jobs(batch_id)
 
-    def claim(self):
+    def next_queued(self):
+        row = self.db.execute(
+            "SELECT * FROM deferred_jobs "
+            "WHERE status='QUEUED' AND attempts=0 "
+            "ORDER BY created_ms, batch_id, position LIMIT 1"
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+    def claim(self, expected_job_id=None):
+        require(
+            expected_job_id is None or identifier(expected_job_id),
+            "INVALID_EXPECTED_JOB"
+        )
         with self.transaction():
             running = self.db.execute(
                 """
@@ -224,6 +236,9 @@ class DeferredQueue:
             ).fetchone()
 
             if row is None:
+                return None
+
+            if expected_job_id is not None and row["job_id"] != expected_job_id:
                 return None
 
             require(
@@ -305,7 +320,7 @@ class DeferredQueue:
 
             require(result.rowcount == 1, "FINISH_CONFLICT")
 
-    def run_one(self, engine_ready, execute):
+    def run_one(self, engine_ready, execute, expected_job_id=None):
         try:
             with self.worker_lock():
 
@@ -317,7 +332,7 @@ class DeferredQueue:
                 if ready is not True:
                     return {"status": "DEFERRED"}
 
-                job = self.claim()
+                job = self.claim(expected_job_id)
 
                 if job is None:
                     return {"status": "IDLE_OR_RECOVERY_REQUIRED"}
