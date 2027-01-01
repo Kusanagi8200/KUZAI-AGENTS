@@ -1,11 +1,12 @@
 """Root-side client for the bounded local runtime control socket."""
 import json
 import socket
+from core.deferred_bridge import parse
 
 SOCKET="/run/kuzai-agents/control.sock"
 
 def control(command, timeout=60):
-    if not isinstance(command,str) or len(command)>32:
+    if not isinstance(command,str) or (len(command)>32 and parse(command) is None):
         raise ValueError("Invalid control command")
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as conn:
         conn.settimeout(timeout)
