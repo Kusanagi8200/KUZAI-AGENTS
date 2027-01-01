@@ -17,6 +17,7 @@ from core.agent_engine import V87_TOOLS,read_v87_result
 from core.training_live import read_live,STATES
 from core.agent_telemetry import Telemetry,uid,now_ms
 from core.agent_stream import stream_request
+from core.deferred_bridge import parse, dispatch
 
 STATE=Path("/var/lib/kuzai-agents")
 SOCKET=Path("/run/kuzai-agents/control.sock")
@@ -87,8 +88,8 @@ def project_audit():
         all_tools=count("SELECT count(*) FROM tool_events e JOIN requests r USING(request_id) JOIN tasks t USING(task_id) WHERE batch_id=?")
     return {"accepted":1,"answer_pass":answer_ok,"requests":requests,"tools":tools,"all_tools":all_tools,"batch_id":batch}
 
-def gogit_audit():
-    batch=uid()
+def gogit_audit(batch_id=None):
+    batch=batch_id if batch_id is not None else uid()
     expected=read_gogit_monitor()["metrics"]["MONITOR_PASS"]
     def transport(messages):
         return stream_request(messages,tool_names=GOGIT_TOOLS)
@@ -124,7 +125,7 @@ def scientific_audit():
     return {"accepted":1,"answer_pass":int(answer_ok and events==[(SCIENCE_TOOLS[0],"accepted")] and requests==2),"requests":requests,"tools":len(events),"batch_id":batch}
 
 
-def v87_result_audit():
+def v87_result_audit(batch_id=None):
     try:
         snapshot = read_v87_result()
         expected = snapshot["result"]["results"]["TRAIN"]["sampled_gpu_delta_mib"]
@@ -136,7 +137,7 @@ def v87_result_audit():
             "tools": 0,
         }
 
-    batch = uid()
+    batch = batch_id if batch_id is not None else uid()
     calls = 0
     answer_ok = False
 
@@ -339,13 +340,13 @@ def train_live_audit():
         "batch_id":batch,
     }
 
-def ci_status_audit():
+def ci_status_audit(batch_id=None):
     # Reject missing, stale or failed acquisition before creating a task or calling the model.
     try:
         read_github_ci_status()
     except (OSError,ValueError,TypeError):
         return {"accepted":0,"answer_pass":0,"requests":0,"tools":0}
-    batch=uid()
+    batch=batch_id if batch_id is not None else uid()
     expected=None
     def transport(messages):
         nonlocal expected
@@ -497,6 +498,8 @@ def orchestrate():
     return {"accepted":1,"batch_id":batch,**flags}
 
 def authorize(peer_uid, command):
+    if parse(command) is not None:
+        return peer_uid == 0
     return peer_uid==0 and command in ("health","selftest","network-probe","project-audit","mini-audit","orchestrate","gogit-audit","science-audit","ci-status-audit","train-status-audit","train-live-audit","v87-result-audit")
 
 def main():
@@ -535,6 +538,13 @@ def main():
                         command=raw[:-1].decode("ascii") if raw.endswith(b"\n") and not trailing else ""
                         if not authorize(peer_uid,command):
                             result={"accepted":0}
+                        elif parse(command) is not None:
+                            result=dispatch(
+                                command, STATE/"deferred-receipts.sqlite3",
+                                {"gogit-audit": gogit_audit,
+                                 "v87-result-audit": v87_result_audit,
+                                 "ci-status-audit": ci_status_audit},
+                            )
                         elif command=="health":
                             result={"accepted":1,**security_status()}
                         elif command=="network-probe":
